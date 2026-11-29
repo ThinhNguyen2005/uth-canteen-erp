@@ -330,6 +330,7 @@ class CanteenMealBooking(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
+        self.check_access("create")
         prepared_vals = []
         seq_model = self.env["ir.sequence"].sudo()
         is_manager = self._is_manager()
@@ -376,6 +377,7 @@ class CanteenMealBooking(models.Model):
         return bookings
 
     def write(self, vals):
+        self.check_access("read")
         affected_slots = self.mapped("slot_id")
         changed_fields = set(vals)
         target_state = vals.get("state")
@@ -416,6 +418,7 @@ class CanteenMealBooking(models.Model):
                 ):
                     raise AccessError(_("Bạn không có quyền thay đổi người đặt suất!"))
 
+        self.check_access("write")
         locked_slots = {}
         if self and ({"slot_id", "state", "quantity"} & changed_fields):
             slot_ids = list(affected_slots.ids)
@@ -451,6 +454,7 @@ class CanteenMealBooking(models.Model):
         return res
 
     def unlink(self):
+        self.check_access("read")
         if not self.env.su:
             for booking in self:
                 if booking.state in ("confirmed", "served"):
@@ -459,6 +463,7 @@ class CanteenMealBooking(models.Model):
                             "Không được xóa phiếu đã xác nhận hoặc đã phục vụ; vui lòng dùng thao tác Hủy phiếu!"
                         )
                     )
+        self.check_access("unlink")
         affected_slots = self.mapped("slot_id")
         if affected_slots:
             self._lock_slots_for_update(affected_slots.ids)
@@ -546,7 +551,7 @@ class CanteenMealBooking(models.Model):
 
         now = fields.Datetime.now()
         is_manager = self._is_manager()
-        locked_slots = self._lock_slots_for_update(self.sudo().mapped("slot_id").ids)
+        self._lock_slots_for_update(self.sudo().mapped("slot_id").ids)
         self.invalidate_recordset(["state", "quantity", "slot_id", "partner_id"])
 
         for booking in self:
