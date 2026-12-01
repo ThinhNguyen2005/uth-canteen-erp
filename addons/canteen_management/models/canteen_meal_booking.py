@@ -1,14 +1,9 @@
 # -*- coding: utf-8 -*-
 from datetime import timedelta
-import logging
 import uuid
-
-import psycopg2
 
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
-
-_logger = logging.getLogger(__name__)
 
 
 class CanteenMealBooking(models.Model):
@@ -119,6 +114,16 @@ class CanteenMealBooking(models.Model):
     )
 
     @api.model
+    def _validate_quantity_value(self, quantity):
+        if (
+            not isinstance(quantity, int)
+            or isinstance(quantity, bool)
+            or quantity < 1
+            or quantity > 3
+        ):
+            raise ValidationError(_("Mỗi lượt đặt chỉ được phép từ 1 đến 3 suất ăn!"))
+
+    @api.model
     def _validate_locked_slot_capacity(
         self, slot_data, requested_qty, exc_cls=ValidationError
     ):
@@ -145,87 +150,12 @@ class CanteenMealBooking(models.Model):
         )
         if not ordered_ids:
             return {}
-
-        slot_model = self.env["canteen.meal.slot"].sudo()
-        booking_model = self.env["canteen.meal.booking"].sudo()
-        slot_model.flush_model(["capacity", "booked_count", "state", "active"])
-        booking_model.flush_model(["slot_id", "state", "quantity"])
-
-        cr = self.env.cr
-        lock_clause = "FOR UPDATE NOWAIT" if nowait else "FOR UPDATE"
-        query = (
-            "SELECT id, capacity, booked_count, state, active "
-            "FROM canteen_meal_slot "
-            "WHERE id IN %s "
-            "ORDER BY id ASC "
-            f"{lock_clause}"
+        return (
+            self.env["canteen.meal.slot"]
+            .sudo()
+            .browse(ordered_ids)
+            ._lock_for_update(slot_ids=ordered_ids, nowait=nowait)
         )
-        try:
-            with cr.savepoint():
-                prev_timeout = None
-                if not nowait:
-                    cr.execute("SELECT current_setting('lock_timeout')")
-                    row = cr.fetchone()
-                    prev_timeout = row[0] if row else None
-                    cr.execute(
-                        "SELECT set_config('lock_timeout', %s, true)",
-                        (self.SLOT_LOCK_TIMEOUT,),
-                    )
-                cr.execute(query, (tuple(ordered_ids),))
-                locked_rows = cr.dictfetchall()
-                if prev_timeout is not None:
-                    cr.execute(
-                        "SELECT set_config('lock_timeout', %s, true)",
-                        (prev_timeout,),
-                    )
-        except psycopg2.OperationalError as err:
-            pgcode = getattr(err, "pgcode", None)
-            if pgcode == "55P03":
-                _logger.warning(
-                    "Lock contention on canteen.meal.slot ids %s: %s",
-                    ordered_ids,
-                    err,
-                )
-                raise UserError(
-                    _(
-                        "Hệ thống đang bận xử lý lượt đặt khác cho ca ăn này, vui lòng thử lại sau giây lát!"
-                    )
-                ) from err
-            if pgcode in ("40001", "40P01"):
-                _logger.warning(
-                    "Transaction contention (%s) on canteen.meal.slot ids %s; propagating for transaction retry: %s",
-                    pgcode,
-                    ordered_ids,
-                    err,
-                )
-            raise
-
-        if not locked_rows:
-            return {}
-
-        locked_ids = sorted(row["id"] for row in locked_rows)
-        cr.execute(
-            "SELECT slot_id, COALESCE(SUM(quantity), 0) AS booked_count "
-            "FROM canteen_meal_booking "
-            "WHERE slot_id IN %s AND state IN ('confirmed', 'served') "
-            "GROUP BY slot_id",
-            (tuple(locked_ids),),
-        )
-        fresh_counts = {
-            row["slot_id"]: int(row["booked_count"] or 0)
-            for row in cr.dictfetchall()
-        }
-
-        slot_model.browse(locked_ids).invalidate_recordset(
-            ["capacity", "booked_count", "state", "active"]
-        )
-
-        result = {}
-        for row in locked_rows:
-            row_data = dict(row)
-            row_data["booked_count"] = fresh_counts.get(row["id"], 0)
-            result[row["id"]] = row_data
-        return result
 
     def _check_create_permission(self, partner_id, state, is_manager):
         if not is_manager:
@@ -258,13 +188,7 @@ class CanteenMealBooking(models.Model):
             raise ValidationError(_("Người đặt suất không hợp lệ!"))
         if not isinstance(slot_id, int) or isinstance(slot_id, bool) or slot_id <= 0:
             raise ValidationError(_("Ca ăn không hợp lệ!"))
-        if (
-            not isinstance(quantity, int)
-            or isinstance(quantity, bool)
-            or quantity < 1
-            or quantity > 3
-        ):
-            raise ValidationError(_("Mỗi lượt đặt chỉ được phép từ 1 đến 3 suất ăn!"))
+        self._validate_quantity_value(quantity)
 
         self._check_create_permission(partner_id, "confirmed", self._is_manager())
         self.check_access("create")
@@ -334,30 +258,48 @@ class CanteenMealBooking(models.Model):
         prepared_vals = []
         seq_model = self.env["ir.sequence"].sudo()
         is_manager = self._is_manager()
+        defaults = (
+            self.default_get(["partner_id", "slot_id", "quantity", "state"])
+            if hasattr(self, "default_get")
+            else {}
+        )
         requested_by_slot = {}
+        confirmed_pairs = set()
 
-        for vals in vals_list:
-            vals = dict(vals)
-            state = vals.get("state", "confirmed")
+        for raw_vals in vals_list:
+            vals = dict(raw_vals)
+            for key in ("partner_id", "slot_id", "quantity", "state"):
+                if (
+                    key not in vals
+                    and key in defaults
+                    and defaults[key] not in (None, False)
+                ):
+                    vals[key] = defaults[key]
+            if "state" not in vals:
+                vals["state"] = "confirmed"
+            if "quantity" not in vals:
+                vals["quantity"] = 1
+
+            state = vals.get("state")
+            if not is_manager and not vals.get("partner_id"):
+                vals["partner_id"] = self.env.user.partner_id.id
             self._check_create_permission(vals.get("partner_id"), state, is_manager)
 
-            if vals.get("booking_ref") in (None, False, "", "/"):
-                vals["booking_ref"] = (
-                    seq_model.next_by_code("canteen.meal.booking")
-                    or f"BKG-{uuid.uuid4().hex[:12].upper()}"
-                )
-            if "access_token" not in vals or vals["access_token"] is False:
-                vals["access_token"] = str(uuid.uuid4())
-
-            qty = vals.get("quantity", 1)
-            if isinstance(qty, int) and not isinstance(qty, bool):
-                if qty < 1 or qty > 3:
-                    raise ValidationError(
-                        _("Mỗi lượt đặt chỉ được phép từ 1 đến 3 suất ăn!")
-                    )
-                slot_id = vals.get("slot_id")
-                if slot_id and state == "confirmed":
-                    requested_by_slot[slot_id] = requested_by_slot.get(slot_id, 0) + qty
+            qty = vals.get("quantity")
+            self._validate_quantity_value(qty)
+            slot_id = vals.get("slot_id")
+            if slot_id and state == "confirmed":
+                partner_id = vals.get("partner_id")
+                if partner_id:
+                    pair = (partner_id, slot_id)
+                    if pair in confirmed_pairs:
+                        raise ValidationError(
+                            _(
+                                "Mỗi người đặt chỉ được có một phiếu đã xác nhận cho cùng một ca ăn!"
+                            )
+                        )
+                    confirmed_pairs.add(pair)
+                requested_by_slot[slot_id] = requested_by_slot.get(slot_id, 0) + qty
 
             prepared_vals.append(vals)
 
@@ -371,6 +313,35 @@ class CanteenMealBooking(models.Model):
                         requested_by_slot[slot_id],
                         exc_cls=ValidationError,
                     )
+            if confirmed_pairs:
+                booking_su = self.sudo()
+                for partner_id, slot_id in sorted(confirmed_pairs):
+                    if booking_su.search_count(
+                        [
+                            ("partner_id", "=", partner_id),
+                            ("slot_id", "=", slot_id),
+                            ("state", "=", "confirmed"),
+                        ]
+                    ):
+                        raise ValidationError(
+                            _(
+                                "Mỗi người đặt chỉ được có một phiếu đã xác nhận cho cùng một ca ăn!"
+                            )
+                        )
+
+        for vals in prepared_vals:
+            if vals.get("booking_ref") in (None, False, "", "/"):
+                vals["booking_ref"] = (
+                    seq_model.next_by_code("canteen.meal.booking")
+                    or f"BKG-{uuid.uuid4().hex[:12].upper()}"
+                )
+            token = vals.get("access_token")
+            if (
+                token is None
+                or token is False
+                or (isinstance(token, str) and not token.strip())
+            ):
+                vals["access_token"] = str(uuid.uuid4())
 
         bookings = super().create(prepared_vals)
         bookings.mapped("slot_id").sudo()._sync_capacity_state()
@@ -382,6 +353,19 @@ class CanteenMealBooking(models.Model):
         changed_fields = set(vals)
         target_state = vals.get("state")
         target_slot_id = vals.get("slot_id")
+        is_manager = self._is_manager()
+
+        if self and not is_manager:
+            if not self.env.user.has_group("canteen_management.group_canteen_user"):
+                raise AccessError(_("Bạn không có quyền chỉnh sửa phiếu đặt suất ăn!"))
+            for booking in self:
+                if booking.partner_id != self.env.user.partner_id:
+                    raise AccessError(
+                        _("Bạn chỉ được phép chỉnh sửa phiếu đặt suất của chính mình!")
+                    )
+
+        if "quantity" in vals:
+            self._validate_quantity_value(vals["quantity"])
 
         if "state" in vals:
             allow_direct = self.env.su
@@ -401,9 +385,20 @@ class CanteenMealBooking(models.Model):
                         )
                     )
 
+        if changed_fields:
+            business_fields = self.LOCKED_FIELDS_AFTER_DRAFT | {"note"}
+            for booking in self:
+                if booking.state in ("served", "cancelled") and (
+                    not self.env.su or (changed_fields & business_fields)
+                ):
+                    raise ValidationError(
+                        _(
+                            "Phiếu đặt suất đã phục vụ hoặc đã hủy không thể chỉnh sửa!"
+                        )
+                    )
+
         locked_touched = changed_fields & self.LOCKED_FIELDS_AFTER_DRAFT
         if locked_touched:
-            is_manager = self._is_manager()
             for booking in self:
                 if booking.state != "draft":
                     raise ValidationError(
@@ -428,19 +423,39 @@ class CanteenMealBooking(models.Model):
 
         if target_state == "confirmed" or target_slot_id:
             entering_by_slot = {}
+            confirmed_pairs = set()
+            booking_su = self.sudo()
             for booking in self:
                 new_state = target_state or booking.state
                 new_slot_id = target_slot_id or booking.slot_id.id
+                new_partner_id = vals.get("partner_id") or booking.partner_id.id
                 is_entering_slot = new_state == "confirmed" and (
                     booking.state != "confirmed"
                     or (target_slot_id and target_slot_id != booking.slot_id.id)
                 )
-                if is_entering_slot and new_slot_id in locked_slots:
-                    new_qty = vals.get("quantity", booking.quantity)
-                    if isinstance(new_qty, int) and not isinstance(new_qty, bool):
-                        entering_by_slot[new_slot_id] = (
-                            entering_by_slot.get(new_slot_id, 0) + new_qty
-                        )
+                if is_entering_slot and new_slot_id:
+                    if new_partner_id:
+                        pair = (new_partner_id, new_slot_id)
+                        if pair in confirmed_pairs or booking_su.search_count(
+                            [
+                                ("id", "!=", booking.id),
+                                ("partner_id", "=", new_partner_id),
+                                ("slot_id", "=", new_slot_id),
+                                ("state", "=", "confirmed"),
+                            ]
+                        ):
+                            raise ValidationError(
+                                _(
+                                    "Mỗi người đặt chỉ được có một phiếu đã xác nhận cho cùng một ca ăn!"
+                                )
+                            )
+                        confirmed_pairs.add(pair)
+                    if new_slot_id in locked_slots:
+                        new_qty = vals.get("quantity", booking.quantity)
+                        if isinstance(new_qty, int) and not isinstance(new_qty, bool):
+                            entering_by_slot[new_slot_id] = (
+                                entering_by_slot.get(new_slot_id, 0) + new_qty
+                            )
             for slot_id in sorted(entering_by_slot):
                 self._validate_locked_slot_capacity(
                     locked_slots[slot_id],
@@ -514,6 +529,8 @@ class CanteenMealBooking(models.Model):
             locked_slots.update(self._lock_slots_for_update(current_slot_ids))
 
         reserved_by_slot = {}
+        confirmed_pairs = set()
+        booking_su = self.sudo()
         for booking in self:
             if booking.state == "confirmed":
                 raise UserError(_("Phiếu đặt suất đã được xác nhận trước đó!"))
@@ -526,6 +543,22 @@ class CanteenMealBooking(models.Model):
             slot_data = locked_slots.get(slot_id)
             if not slot_data:
                 raise UserError(_("Ca ăn không tồn tại trong hệ thống!"))
+
+            pair = (booking.partner_id.id, slot_id)
+            if pair in confirmed_pairs or booking_su.search_count(
+                [
+                    ("id", "!=", booking.id),
+                    ("partner_id", "=", booking.partner_id.id),
+                    ("slot_id", "=", slot_id),
+                    ("state", "=", "confirmed"),
+                ]
+            ):
+                raise UserError(
+                    _(
+                        "Mỗi người đặt chỉ được có một phiếu đã xác nhận cho cùng một ca ăn!"
+                    )
+                )
+            confirmed_pairs.add(pair)
 
             projected = dict(slot_data)
             projected["booked_count"] = slot_data["booked_count"] + reserved_by_slot.get(
@@ -551,8 +584,11 @@ class CanteenMealBooking(models.Model):
 
         now = fields.Datetime.now()
         is_manager = self._is_manager()
-        self._lock_slots_for_update(self.sudo().mapped("slot_id").ids)
+        locked_slots = self._lock_slots_for_update(self.sudo().mapped("slot_id").ids)
         self.invalidate_recordset(["state", "quantity", "slot_id", "partner_id"])
+        missing_slot_ids = set(self.sudo().mapped("slot_id").ids) - set(locked_slots)
+        if missing_slot_ids:
+            locked_slots.update(self._lock_slots_for_update(list(missing_slot_ids)))
 
         for booking in self:
             self._check_cancel_permission(booking)
@@ -564,6 +600,13 @@ class CanteenMealBooking(models.Model):
                 raise UserError(_("Trạng thái phiếu hiện tại không thể hủy!"))
 
             if booking.state == "confirmed" and not is_manager:
+                slot_data = locked_slots.get(booking.slot_id.id)
+                if not slot_data:
+                    raise UserError(_("Ca ăn không tồn tại trong hệ thống!"))
+                if slot_data["state"] == "closed":
+                    raise UserError(
+                        _("Ca ăn đã đóng, không thể tự hủy phiếu đặt suất!")
+                    )
                 slot = booking.slot_id.sudo()
                 if not slot.start_at:
                     raise UserError(
@@ -594,6 +637,9 @@ class CanteenMealBooking(models.Model):
 
         locked_slots = self._lock_slots_for_update(self.sudo().mapped("slot_id").ids)
         self.invalidate_recordset(["state", "quantity", "slot_id", "partner_id"])
+        missing_slot_ids = set(self.sudo().mapped("slot_id").ids) - set(locked_slots)
+        if missing_slot_ids:
+            locked_slots.update(self._lock_slots_for_update(list(missing_slot_ids)))
 
         for booking in self:
             if booking.state == "served":
