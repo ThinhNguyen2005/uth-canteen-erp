@@ -2,7 +2,7 @@
 
 **Người phụ trách:** Tạ Huy Thiên Văn (TV3).  
 **Ngày diễn tập & xác minh:** `02/12/2026`.  
-**Trạng thái:** **Đã soạn kịch bản demo 6 bước (10 phút) và chạy diễn tập end-to-end thành công 100% trên Odoo Community 20.0 (Phiên `UTH Canteen - Main Counter/00033`, tổng `141,000 VND`) — Chờ TV1 review**.
+**Trạng thái:** **Đã soạn kịch bản demo 6 bước (10 phút) và chạy diễn tập end-to-end thành công 100% trên Odoo Community 20.0 (Phiên `UTH Canteen - Main Counter/00033`, tổng `141,000 VND`) — Chờ TV5 (`@AnhPhu2306`) review**.
 
 ## 1. Chuẩn bị trước buổi demo (Checklist 3 phút)
 
@@ -33,9 +33,9 @@
 - Nếu mất kết nối mạng ngoài: toàn bộ hệ thống chạy cục bộ trên `127.0.0.1:8069` + PostgreSQL local nên không phụ thuộc Internet.
 - Nếu cần xác minh nhanh trạng thái dữ liệu trước khi thuyết trình: chạy script read-only `functional/pos_reporting/kan156-vnd-demo-smoke.py` để xác nhận toàn bộ quầy, bảng giá, tồn kho và phiên diễn tập `UTH Canteen - Main Counter/00033` ở trạng thái `PASS`.
 
-## 4. Phiếu chờ TV1 review
+## 4. Phiếu chờ TV5 review
 
-| Nội dung cần TV1 (`@thangvn0987`) duyệt | Trạng thái |
+| Nội dung cần TV5 (`@AnhPhu2306`) duyệt | Trạng thái |
 | --- | --- |
-| Kịch bản demo 6 bước (`DM-01`..`DM-06`) và kết quả diễn tập thực tế (VND) | Chờ TV1 review |
-| Script smoke-test `kan156-vnd-demo-smoke.py` phục vụ kiểm tra trước buổi bảo vệ | Chờ TV1 review |
+| Kịch bản demo 6 bước (`DM-01`..`DM-06`) và kết quả diễn tập thực tế (VND) | Chờ TV5 review |
+| Script smoke-test `kan156-vnd-demo-smoke.py` phục vụ kiểm tra trước buổi bảo vệ | Chờ TV5 review |
