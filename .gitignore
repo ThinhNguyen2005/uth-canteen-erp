@@ -160,6 +160,8 @@ config/odoo.conf
 backups/temp_*
 backups/restore_inspect_*
 backups/*_backup_*
+backups/*.zip
+backups/*.sha256
 .envrc
 .venv
 env/

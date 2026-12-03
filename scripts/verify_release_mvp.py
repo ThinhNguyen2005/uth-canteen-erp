@@ -16,6 +16,10 @@ Mục tiêu kiểm định:
 """
 
 import sys
+
+from demo_layout import table_box
+from db_archive import verify_archive, sha256
+from pathlib import Path
 import os
 import zipfile
 import json
@@ -176,72 +180,36 @@ def test_backup_package_and_checksum():
     print_header("3. KIỂM TOÁN GÓI SAO LƯU CSDL & MÃ BĂM SHA-256 (BACKUP & CHECKSUM)")
     category = "Backup & Integrity"
 
-    backup_zip = os.path.join(REPO_ROOT, "backups", "uth_canteen_db_v1.0.0_mvp.zip")
-    checksum_file = os.path.join(REPO_ROOT, "backups", "uth_canteen_db_v1.0.0_mvp.sha256")
-
-    # TC-REL-08: Tồn tại gói sao lưu MVP
-    if os.path.exists(backup_zip) and os.path.exists(checksum_file):
-        zip_size_kb = os.path.getsize(backup_zip) / 1024
-        record_test("TC-REL-08", category, "Sự tồn tại của gói sao lưu phát hành MVP (.zip & .sha256)", "PASS", "Normal", f"Tệp uth_canteen_db_v1.0.0_mvp.zip tồn tại ({zip_size_kb:.2f} KB)")
-    else:
-        record_test("TC-REL-08", category, "Sự tồn tại của gói sao lưu phát hành MVP", "FAIL", "Blocker", "Thiếu tệp zip backup hoặc tệp checksum sha256")
+    archive = release_archive()
+    checksum = archive.with_suffix(".sha256") if archive else None
+    if not archive or not archive.is_file() or not checksum.is_file():
+        for test_id in ("TC-REL-08", "TC-REL-09", "TC-REL-10", "TC-REL-11"):
+            record_test(test_id, category, "Gói sao lưu bàn giao", "FAIL", "Blocker",
+                        "Đặt CANTEEN_RELEASE_ARCHIVE tới gói Odoo .zip có tệp .sha256 đi kèm")
         return
 
-    # TC-REL-09: Xác thực mã băm SHA-256 khớp 100%
-    with open(backup_zip, "rb") as f:
-        actual_sha256 = hashlib.sha256(f.read()).hexdigest().upper()
-
-    with open(checksum_file, "r", encoding="utf-8-sig") as f:
-        checksum_text = f.read().strip().lstrip("\ufeff")
-        expected_sha256 = checksum_text.split()[0].strip().upper()
-
-    if actual_sha256 == expected_sha256:
-        record_test("TC-REL-09", category, "Xác thực mã băm mật mã SHA-256 (Cryptographic Checksum)", "PASS", "Blocker", f"Khớp 100%: {actual_sha256}")
+    record_test("TC-REL-08", category, "Gói ZIP và checksum", "PASS", "Normal", archive.name)
+    try:
+        expected = checksum.read_text(encoding="utf-8-sig").split()[0].lower()
+        valid_hash = sha256(archive) == expected
+    except (OSError, IndexError):
+        valid_hash = False
+    record_test("TC-REL-09", category, "SHA-256", "PASS" if valid_hash else "FAIL", "Blocker")
+    try:
+        manifest = verify_archive(archive, check_checksum=False)
+    except (OSError, zipfile.BadZipFile, ValueError, KeyError) as error:
+        for test_id in ("TC-REL-10", "TC-REL-11"):
+            record_test(test_id, category, "Kiểm tra cấu trúc và schema dump", "FAIL", "Critical", str(error))
     else:
-        record_test("TC-REL-09", category, "Xác thực mã băm mật mã SHA-256", "FAIL", "Blocker", f"Sai lệch mã băm! Mong đợi: {expected_sha256}, Thực tế: {actual_sha256}")
+        record_test("TC-REL-10", category, "Manifest Odoo và cấu trúc ZIP", "PASS", "Critical")
+        record_test("TC-REL-11", category, "Bảng schema cốt lõi và bảng căn tin", "PASS", "Critical",
+                    f"{len(manifest['modules'])} module trong manifest")
 
-    # TC-REL-10: Cấu trúc bên trong gói sao lưu chuẩn Odoo 20
-    try:
-        with zipfile.ZipFile(backup_zip, "r") as z:
-            namelist = z.namelist()
-            has_manifest = any(name.endswith("manifest.json") for name in namelist)
-            has_dump = any(name.endswith("dump.sql") for name in namelist)
-            has_filestore = any("filestore" in name for name in namelist)
 
-            # Đọc manifest bên trong zip
-            manifest_entry = [n for n in namelist if n.endswith("manifest.json")][0]
-            with z.open(manifest_entry) as mf:
-                manifest_data = json.loads(mf.read().decode("utf-8-sig"))
+def release_archive():
+    value = os.environ.get("CANTEEN_RELEASE_ARCHIVE")
+    return Path(value).resolve() if value else None
 
-            tag_ok = manifest_data.get("release_tag") == "v1.0.0-mvp"
-            version_ok = manifest_data.get("version") == "20.0.1.0.0"
-            modules = manifest_data.get("modules", [])
-            modules_ok = "base" in modules and "canteen_management" in modules and len(modules) >= 8
-
-        if has_manifest and has_dump and has_filestore and tag_ok and version_ok and modules_ok:
-            record_test("TC-REL-10", category, "Toàn vẹn Cấu trúc Gói Sao lưu Chuẩn Odoo (manifest + dump + filestore)", "PASS", "Critical", f"Đủ 3 thành phần cốt lõi; Manifest: tag={manifest_data.get('release_tag')}, ver={manifest_data.get('version')}, 8 modules")
-        else:
-            record_test("TC-REL-10", category, "Toàn vẹn Cấu trúc Gói Sao lưu Chuẩn Odoo", "FAIL", "Critical", "Thiếu thành phần bên trong zip hoặc sai lệch tag manifest")
-    except Exception as e:
-        record_test("TC-REL-10", category, "Toàn vẹn Cấu trúc Gói Sao lưu Chuẩn Odoo", "FAIL", "Critical", str(e))
-
-    # TC-REL-11: Cú pháp SQL dump & Bảng nghiệp vụ cốt lõi
-    try:
-        with zipfile.ZipFile(backup_zip, "r") as z:
-            dump_entry = [n for n in namelist if n.endswith("dump.sql")][0]
-            with z.open(dump_entry) as df:
-                sql_content = df.read().decode("utf-8")
-
-        has_slot_table = "canteen_meal_slot" in sql_content
-        has_booking_table = "canteen_meal_booking" in sql_content
-        has_module_table = "ir_module_module" in sql_content
-
-        if has_slot_table and has_booking_table and has_module_table:
-            record_test("TC-REL-11", category, "Toàn vẹn Schema SQL Dump (canteen_meal_slot, booking, modules)", "PASS", "Critical", "Tệp dump.sql chứa đầy đủ định nghĩa bảng nghiệp vụ và nạp module")
-        else:
-            record_test("TC-REL-11", category, "Toàn vẹn Schema SQL Dump", "FAIL", "Critical", "Thiếu định nghĩa bảng cốt lõi trong SQL dump")
-    except Exception as e:
-        record_test("TC-REL-11", category, "Toàn vẹn Schema SQL Dump", "FAIL", "Critical", str(e))
 
 # ==============================================================================
 # PHẦN 4: NĂNG LỰC PHỤC HỒI MÔI TRƯỜNG SẠCH (RESTORATION READINESS)
@@ -268,17 +236,21 @@ def test_clean_restoration_readiness():
     else:
         record_test("TC-REL-12", category, "Bộ script sao lưu & phục hồi đa nền tảng", "FAIL", "Major", "Thiếu script sao lưu hoặc phục hồi")
 
-    # TC-REL-13: Chạy thử nghiệm thực tế restore_db.ps1 (Dry-run trên môi trường sạch)
+    archive = release_archive()
     try:
-        cmd = ["powershell", "-ExecutionPolicy", "Bypass", "-File", ps1_restore]
-        result = subprocess.run(cmd, cwd=REPO_ROOT, capture_output=True, text=True, timeout=15)
-        restore_passed = (result.returncode == 0 and "PHỤC HỒI HOÀN TẤT VÀ KIỂM CHỨNG TOÀN VẸN THÀNH CÔNG 100%!" in result.stdout)
-        if restore_passed:
-            record_test("TC-REL-13", category, "Kiểm chứng Thực thi Phục hồi Môi trường Sạch (restore_db.ps1)", "PASS", "Critical", "Thực thi hoàn hảo: Mã băm khớp, giải nén hợp lệ, kiểm tra schema dump thành công")
-        else:
-            record_test("TC-REL-13", category, "Kiểm chứng Thực thi Phục hồi Môi trường Sạch", "FAIL", "Critical", f"Exit code {result.returncode}: {result.stderr}")
-    except Exception as e:
-        record_test("TC-REL-13", category, "Kiểm chứng Thực thi Phục hồi Môi trường Sạch", "FAIL", "Critical", str(e))
+        if not archive:
+            raise ValueError("Cần CANTEEN_RELEASE_ARCHIVE.")
+        result = subprocess.run(
+            [sys.executable, "-X", "utf8", os.path.join(REPO_ROOT, "scripts", "db_archive.py"),
+             "restore", str(archive), "--verify-only"],
+            cwd=REPO_ROOT, capture_output=True, text=True, encoding="utf-8", timeout=60,
+        )
+        record_test("TC-REL-13", category, "Kiểm tra gói qua chế độ verify-only",
+                    "PASS" if result.returncode == 0 else "FAIL", "Critical",
+                    result.stdout.strip() if result.returncode == 0 else result.stderr.strip())
+    except (OSError, ValueError, subprocess.TimeoutExpired) as error:
+        record_test("TC-REL-13", category, "Kiểm tra gói qua chế độ verify-only", "FAIL", "Critical", str(error))
+
 
 # ==============================================================================
 # PHẦN 5: KIỂM TOÁN NHÃN PHÁT HÀNH GIT & METADATA COMMIT (RELEASE TAGGING)
@@ -292,7 +264,7 @@ def test_git_release_tag_metadata():
         cmd = ["git", "rev-parse", "--short", "HEAD"]
         result = subprocess.run(cmd, cwd=REPO_ROOT, capture_output=True, text=True, timeout=5)
         head_commit = result.stdout.strip()
-        record_test("TC-REL-14", category, "Định danh Commit HEAD tham chiếu phát hành MVP", "PASS", "Normal", f"Commit tham chiếu: {head_commit} (Nhánh: feature/ERP-11-backup-release-mvp)")
+        record_test("TC-REL-14", category, "Định danh Commit HEAD tham chiếu phát hành MVP", "PASS", "Normal", f"Commit tham chiếu: {head_commit}")
     except Exception as e:
         record_test("TC-REL-14", category, "Định danh Commit HEAD", "FAIL", "Major", str(e))
 
@@ -341,23 +313,9 @@ def test_demo_data_integrity():
 
     for t in tables:
         seats = t.find("./field[@name='seats']")
-        h = t.find("./field[@name='position_h']")
-        v = t.find("./field[@name='position_v']")
-        w = t.find("./field[@name='width']")
-        height = t.find("./field[@name='height']")
-        floor = t.find("./field[@name='floor_id']")
-
         if seats is not None and seats.text == "999":
             virtual_table = True
-        if h is not None and v is not None and w is not None and height is not None and floor is not None:
-            table_boxes.append({
-                "id": t.get("id"),
-                "floor": floor.get("ref"),
-                "h": float(h.text),
-                "v": float(v.text),
-                "w": float(w.text),
-                "height": float(height.text)
-            })
+        table_boxes.append(table_box(t))
 
     has_collision = False
     colliding_pair = None
@@ -369,8 +327,8 @@ def test_demo_data_integrity():
                 separated = (
                     (b1["h"] + b1["w"] <= b2["h"]) or
                     (b2["h"] + b2["w"] <= b1["h"]) or
-                    (b1["v"] + b1["height"] <= b2["v"]) or
-                    (b2["v"] + b2["height"] <= b1["v"])
+                    (b1["v"] + b1["len"] <= b2["v"]) or
+                    (b2["v"] + b2["len"] <= b1["v"])
                 )
                 if not separated:
                     has_collision = True
@@ -439,7 +397,7 @@ def main():
 
     if fail_tests == 0:
         print(f"\n{GREEN}{BOLD}>>> XÁC NHẬN NGHIỆM THU: TOÀN BỘ {total_tests}/{total_tests} KỊCH BẢN ĐẠT TIÊU CHÍ RELEASE MVP 100%! <<<{RESET}")
-        print(f"{GREEN}Gói sao lưu uth_canteen_db_v1.0.0_mvp.zip hoàn toàn sẵn sàng khôi phục trên mọi máy chủ sạch.{RESET}\n")
+        print(f"{GREEN}Kiểm tra gói thành công. Quy trình restore thực tế cần chạy với PostgreSQL và Odoo.{RESET}\n")
         return 0
     else:
         print(f"\n{RED}{BOLD}>>> CẢNH BÁO: PHÁT HIỆN {fail_tests} KỊCH BẢN THẤT BẠI. CẦN KHẮC PHỤC TRƯỚC KHI PHÁT HÀNH! <<<{RESET}\n")

@@ -73,10 +73,12 @@ Tác nhân & Phân quyền (Roles & Security):
         "views/canteen_meal_slot_views.xml",
         "views/canteen_meal_booking_views.xml",
         # 7. Menus: Cấu trúc menu điều hướng chính của hệ thống căn tin
+        "views/canteen_public.xml",
         "views/canteen_menus.xml",
     ],
     "demo": [
         "demo/canteen_demo_data.xml",
+        "demo/canteen_purchase_demo.xml",
     ],
     "assets": {
         "web.assets_frontend": [

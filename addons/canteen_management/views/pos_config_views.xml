@@ -1,4 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- Placeholder / Scaffold for TV5 POS Config Views (Takeaway QR Management) -->
+    <record id="view_canteen_pos_config" model="ir.ui.view">
+        <field name="name">canteen.pos.config.qr</field>
+        <field name="model">pos.config</field>
+        <field name="inherit_id" ref="point_of_sale.pos_config_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@id='title']" position="after">
+                <group string="Canteen ordering" groups="canteen_management.group_canteen_manager">
+                    <field name="canteen_qr_enabled"/>
+                    <button name="action_canteen_takeaway_qr" type="object" string="Takeaway QR"
+                            invisible="not canteen_qr_enabled or not id" class="oe_link"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
 </odoo>

@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="canteen_page">
+        <html lang="vi">
+            <head>
+                <meta charset="utf-8"/>
+                <meta name="viewport" content="width=device-width, initial-scale=1"/>
+                <title>UTH Canteen</title>
+                <style>
+                    body { margin: 0 auto; max-width: 66rem; padding: 1.25rem; font: 1rem/1.5 system-ui, sans-serif; color: #172720; background: #f6f8f5; }
+                    a { color: #145b44; } button { background: #145b44; color: white; padding: .5rem .8rem; font: inherit; border-radius: .3rem; border: 0; cursor: pointer; }
+                    button:disabled { opacity: .5; cursor: default; }
+                    article { background: white; border: 1px solid #d5dfd7; padding: .8rem 1rem; margin-bottom: .7rem; border-radius: .4rem; }
+                    input { font: inherit; padding: .25rem; border: 1px solid #87988a; } input[type=number] { width: 4rem; }
+                    .queue { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
+                    .sold-out { opacity: .55; } .row { display: flex; gap: .6rem; flex-wrap: wrap; align-items: center; }
+                    .error { color: #a21f20; }
+                </style>
+            </head>
+            <body><main><t t-out="0"/></main></body>
+        </html>
+    </template>
+    <template id="canteen_message">
+        <t t-call="canteen_management.canteen_page">
+            <h1>UTH Canteen</h1><p t-out="message"/>
+        </t>
+    </template>
+    <template id="canteen_menu">
+        <t t-call="canteen_management.canteen_page">
+            <h1>Thực đơn UTH Canteen</h1><p t-out="location"/>
+            <form id="canteen-menu" action="/canteen/api/order/create" method="post">
+                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                <input type="hidden" name="token" t-att-value="token"/>
+                <input type="hidden" name="key" t-att-value="key"/>
+                <p t-if="not dishes">Hôm nay chưa có món được mở bán.</p>
+                <article t-foreach="dishes" t-as="dish" t-att-class="'sold-out' if dish['sold_out'] else ''"
+                         t-att-data-product="dish['id']" t-att-data-price="dish['price']">
+                    <strong t-out="dish['name']"/>
+                    <p><span t-out="dish['price']"/> <span t-out="currency"/>
+                        <strong t-if="dish['sold_out']"> · Hết món</strong></p>
+                    <div class="row">
+                        <label>Số lượng <input type="number" min="0" max="20" step="1" value="0" t-att-disabled="dish['sold_out']"/></label>
+                        <label>Ghi chú <input type="text" maxlength="200" t-att-disabled="dish['sold_out']"/></label>
+                    </div>
+                </article>
+                <p id="canteen-error" class="error" role="alert"/>
+                <button t-if="dishes" type="submit">Gửi đơn</button>
+            </form>
+            <script src="/canteen_management/static/src/js/canteen.js" defer="defer"/>
+        </t>
+    </template>
+    <template id="canteen_status">
+        <t t-call="canteen_management.canteen_page">
+            <h1>Theo dõi đơn</h1>
+            <p t-out="reference"/>
+            <p role="status" t-out="states[state]"/>
+            <p t-if="state not in ('completed', 'cancelled')">Trang cập nhật mỗi 8 giây.</p>
+            <script t-if="state not in ('completed', 'cancelled')" src="/canteen_management/static/src/js/tracking.js" defer="defer"/>
+        </t>
+    </template>
+    <template id="canteen_kitchen">
+        <t t-call="canteen_management.canteen_page">
+            <h1>Điều phối bếp UTH</h1>
+            <nav class="row">
+                <a href="/odoo">Về hệ thống</a>
+                <a t-if="request.env.user.has_group('canteen_management.group_canteen_kitchen')" href="/canteen/kitchen/stock">Báo hết món</a>
+                <button id="canteen-bell" type="button">Bật chuông đơn mới</button>
+            </nav>
+            <p id="canteen-error" class="error" role="alert"/>
+            <input type="hidden" id="canteen-kitchen-csrf" t-att-value="request.csrf_token()"/>
+            <div class="queue" id="canteen-queue" aria-label="Danh sách đơn chế biến"/>
+            <script src="/canteen_management/static/src/js/canteen.js" defer="defer"/>
+        </t>
+    </template>
+    <template id="canteen_stock">
+        <t t-call="canteen_management.canteen_page">
+            <h1>Tình trạng món</h1>
+            <a href="/canteen/kitchen">Về màn hình bếp</a>
+            <article t-foreach="products" t-as="product">
+                <form class="row" action="/canteen/kitchen/stock" method="post">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <input type="hidden" name="product_id" t-att-value="product.id"/>
+                    <strong t-out="product.name"/>
+                    <button type="submit" name="sold_out" t-att-value="'0' if product.canteen_is_out_of_stock else '1'"
+                            t-out="'Mở bán lại' if product.canteen_is_out_of_stock else 'Báo hết món'"/>
+                </form>
+            </article>
+        </t>
+    </template>
+</odoo>

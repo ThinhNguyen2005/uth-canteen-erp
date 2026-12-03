@@ -1,4 +1,6 @@
 # BIÊN BẢN BÀN GIAO & CHECKLIST NGHIỆM THU DỰ ÁN
+
+> Quy trình nghiệm thu hiện hành và gói thay thế được mô tả trong [hướng dẫn phát hành KAN-191](release-mvp-guide.md). Các kết quả bên dưới ghi nhận mốc bàn giao ban đầu.
 ## HỆ THỐNG HOẠCH ĐỊNH & VẬN HÀNH CĂN TIN ĐẠI HỌC (UTH CANTEEN ERP)
 **Mã nhiệm vụ Jira:** [KAN-134](https://nguyenthinhk52005.atlassian.net/browse/KAN-134) ([ERP-12][TV1] Hoàn thiện README, slide, tài liệu bàn giao)  
 **Thuộc Epic:** [KAN-118](https://nguyenthinhk52005.atlassian.net/browse/KAN-118) ([UTH Canteen ERP] DevOps và tích hợp)  
@@ -41,8 +43,8 @@
 
 | STT | Tên Hạng Mục Bàn Giao | Vị Trí Lưu Trữ / Đường Dẫn | Trạng Thái | Ghi Chú Kỹ Thuật |
 |:---:|:---|:---|:---:|:---|
-| 7 | Gói sao lưu CSDL chuẩn MVP | [backups/uth_canteen_db_v1.0.0_mvp.zip](../backups/uth_canteen_db_v1.0.0_mvp.zip) | **ĐÃ BÀN GIAO** | Kích thước 3.79 KB; đủ `manifest.json`, `dump.sql`, `filestore/` |
-| 8 | Mã băm mật mã SHA-256 | [backups/uth_canteen_db_v1.0.0_mvp.sha256](../backups/uth_canteen_db_v1.0.0_mvp.sha256) | **ĐÃ BÀN GIAO** | Mã băm cố định: `e0db1a08f36e38b89378dbe657b0b56de252073936e77e8084ed4b82c468da94` |
+| 7 | Gói sao lưu Odoo mới | Tệp KAN-191 bàn giao ngoài Git | Kiểm tra trên DB sạch | Gói minh họa lịch sử không dùng để restore |
+| 8 | SHA-256 của gói KAN-191 | Tệp .sha256 đi kèm gói mới | Đối chiếu khi nhận | Mỗi gói có checksum riêng |
 | 9 | Script sao lưu Windows (PS1) | [scripts/backup_db.ps1](../scripts/backup_db.ps1) | **ĐÃ BÀN GIAO** | Tự động đọc `.env`, hỗ trợ chế độ container live và `-ForceOffline` |
 | 10 | Script phục hồi Windows (PS1) | [scripts/restore_db.ps1](../scripts/restore_db.ps1) | **ĐÃ BÀN GIAO** | Xác thực SHA-256, tự động ngắt lock session và khôi phục CSDL |
 | 11 | Script sao lưu POSIX (Bash) | [scripts/backup_db.sh](../scripts/backup_db.sh) | **ĐÃ BÀN GIAO** | Chạy trên Linux/macOS/Docker CI |
@@ -90,7 +92,7 @@
 
 ### 3.4. Giao Diện UI, Phân Quyền Bảo Mật & Kiểm Thử (UI, Security & QA — TV5)
 - [x] Đã nạp danh mục 13 món ăn thành phẩm và 3 ca ăn (Ca Trưa 1: 11h-12h, Ca Trưa 2: 12h-13h, Ca Chiều: 17h-18h30) trong dữ liệu mẫu (`demo/canteen_demo_data.xml`) cùng khung thư mục `views/`, `security/`, `tests/`.
-- [x] Đã khởi tạo khung phân quyền Odoo 20 (`security/canteen_security.xml`, `security/ir.model.access.csv`, `security/canteen_rules.xml`) và kiểm định luồng đặt món QR/PIN, chống IDOR qua bộ kiểm thử tích hợp tự động (`scripts/test_integration_suite.py`).
+- [x] Đã khởi tạo khung phân quyền Odoo 20 (`security/canteen_security.xml`, `security/ir.access.csv`, `security/canteen_rules.xml`) và kiểm định luồng đặt món QR/PIN, chống IDOR qua bộ kiểm thử tích hợp tự động (`scripts/test_integration_suite.py`).
 - [ ] Hoàn tất merge bộ giao diện Views/Menus chi tiết, kích hoạt bảng ACL/Record Rules thực thi trên `develop` và bộ test trong `addons/canteen_management/tests/` *(đang triển khai tại các nhánh feature của TV5)*.
 
 ### 3.5. DevOps, Tích Hợp & Đóng Gói Hệ Thống (DevOps & Integration — TV1)
