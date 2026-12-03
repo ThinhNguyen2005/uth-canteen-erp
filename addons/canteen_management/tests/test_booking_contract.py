@@ -124,3 +124,17 @@ class TestBookingContract(TransactionCase):
         self.assertNotEqual(duplicate.booking_ref, booking.booking_ref)
         self.assertNotEqual(duplicate.access_token, booking.access_token)
         self.assertEqual(self.slot.booked_count, 1)
+
+    def test_terminal_booking_note_is_immutable(self):
+        for action, state, expected_count in (
+            ("action_cancel_booking", "cancelled", 0),
+            ("action_mark_booking_served", "served", 1),
+        ):
+            with self.subTest(state=state):
+                booking = self._booking(note="Original note")
+                getattr(booking, action)()
+                with self.assertRaises(ValidationError), self.env.cr.savepoint():
+                    booking.write({"note": "Changed note"})
+                self.assertEqual(booking.state, state)
+                self.assertEqual(booking.note, "Original note")
+                self.assertEqual(self.slot.booked_count, expected_count)
