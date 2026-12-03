@@ -16,3 +16,15 @@ BLOCKED cho nghiệm thu tích hợp. Các kết quả dưới đây dựa trên
 Retest sau khi slot/booking, ACL và manifest sẵn sàng. Đối chiếu dữ liệu trước/sau và chạy hồi quy với tài khoản thường. Log cài ERP-53: KeyError ir.model.access. Không có ảnh giao diện tích hợp.
 
 Cập nhật ed18146: system ORM fixture retest PASS ca không được lưu open với capacity = 0. Cài fixture với menu và view exit 0, chưa xác minh truy cập UI theo role. ERP-42/43 và phê duyệt ACL vẫn là điều kiện bắt buộc.
+# Cập nhật xác minh TV5 · 03/12/2026
+
+Registry Odoo 20 trên cây audit `e22742c` + ERP-50/52/56 xác minh Model và XML ID cho List/Form/Search của Booking và Meal Slot, hai menu và window action. Suite 12 test ngày 03/12 gồm kiểm tra ORM bằng non-superuser với grants riêng của test. Browser và RPC bằng quyền nghiệp vụ chưa chạy.
+
+| Role / kênh | Kỳ vọng kiểm thử | Actual | Trạng thái |
+|---|---|---|---|
+| Manager / Browser-ORM-RPC | Slot List/Form/Search, Create/Read/Write, Open/Close, Archive theo capacity; Unlink bị từ chối. Booking actions theo ma trận. | Registry resolve. Grant và record scope nghiệp vụ còn thiếu. | BLOCKED |
+| Cashier / Browser-ORM-RPC | Menu Booking và Serve trên bản ghi được cấp scope. Các thao tác ngoài quyền bị từ chối. | Grant và record scope nghiệp vụ còn thiếu. | BLOCKED |
+| Booking User / Browser-ORM-RPC | Kiểm tra own/other, validation, sửa field, Duplicate và Cancel theo contract. Slot Read theo grant đã duyệt. | Grant và record scope nghiệp vụ còn thiếu. | BLOCKED |
+| Non-superuser / ORM fixture | Chỉ thao tác trên scope test được cấp, từ chối ngoài scope. | Suite role fixture đạt trên audit. | PASS fixture |
+
+Khi có grants thật, ghi lại user và nhóm, expected/actual cho từng màn hình, menu, CRUD, action, scope và direct access. Đối chiếu ERP-48 trước khi nghiệm thu.
