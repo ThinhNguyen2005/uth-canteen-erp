@@ -32,7 +32,7 @@
                         <field name="slot_id" readonly="state != 'draft' and id"/>
                         <field name="quantity" readonly="state != 'draft' and id"/>
                         <field name="booked_at"/>
-                        <field name="note"/>
+                        <field name="note" readonly="state in ['served', 'cancelled']"/>
                     </group>
                 </sheet>
                 <chatter/>
