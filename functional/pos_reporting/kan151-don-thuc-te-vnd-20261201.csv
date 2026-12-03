@@ -1,0 +1,31 @@
+ma_ke_hoach,tinh_huong,so_dong_mon,so_luong,ma_sku,don_gia_vnd,phuong_thuc,tien_khach_dua_vnd,tien_thua_vnd,session_id,session_name,order_id,order_ref,tong_thuc_te_vnd,trang_thai
+DON-01,Một món,1,1,UTH-RICE-01,35000,Tiền mặt,35000,0,27,UTH Canteen - Main Counter/00027,92,260-11-000004,35000,done
+DON-02,Một món,1,1,UTH-RICE-02,40000,Tiền mặt,40000,0,27,UTH Canteen - Main Counter/00027,93,260-11-000005,40000,done
+DON-03,Một món,1,1,UTH-RICE-03,35000,Tiền mặt,35000,0,27,UTH Canteen - Main Counter/00027,94,260-11-000006,35000,done
+DON-04,Một món,1,1,UTH-NOODLE-01,35000,Tiền mặt,35000,0,27,UTH Canteen - Main Counter/00027,95,260-11-000007,35000,done
+DON-05,Một món,1,1,UTH-NOODLE-02,35000,Tiền mặt,35000,0,27,UTH Canteen - Main Counter/00027,96,260-11-000008,35000,done
+DON-06,Một món,1,1,UTH-NOODLE-03,35000,Tiền mặt,35000,0,27,UTH Canteen - Main Counter/00027,97,260-11-000009,35000,done
+DON-07,Một món,1,1,UTH-DRINK-01,18000,Tiền mặt,18000,0,27,UTH Canteen - Main Counter/00027,98,260-11-000010,18000,done
+DON-08,Một món,1,1,UTH-DRINK-02,22000,Tiền mặt,22000,0,27,UTH Canteen - Main Counter/00027,99,260-11-000011,22000,done
+DON-09,Nhiều món,2,1 + 1,UTH-RICE-01 + UTH-DRINK-03,35000 + 15000,Tiền mặt,50000,0,27,UTH Canteen - Main Counter/00027,100,260-11-000012,50000,done
+DON-10,Nhiều món,2,1 + 1,UTH-RICE-02 + UTH-DRINK-04,40000 + 8000,Tiền mặt,48000,0,27,UTH Canteen - Main Counter/00027,101,260-11-000013,48000,done
+DON-11,Nhiều món,2,1 + 1,UTH-NOODLE-01 + UTH-SNACK-01,35000 + 20000,Tiền mặt,55000,0,27,UTH Canteen - Main Counter/00027,102,260-11-000014,55000,done
+DON-12,Nhiều món,2,1 + 1,UTH-NOODLE-02 + UTH-SNACK-02,35000 + 12000,Tiền mặt,47000,0,27,UTH Canteen - Main Counter/00027,103,260-11-000015,47000,done
+DON-13,Nhiều món,2,1 + 1,UTH-FAST-01 + UTH-DRINK-01,30000 + 18000,Tiền mặt,48000,0,27,UTH Canteen - Main Counter/00027,104,260-11-000016,48000,done
+DON-14,Nhiều món,2,1 + 1,UTH-RICE-04 + UTH-DRINK-05,35000 + 15000,Tiền mặt,50000,0,27,UTH Canteen - Main Counter/00027,105,260-11-000017,50000,done
+DON-15,Nhiều món,2,1 + 1,UTH-RICE-05 + UTH-SNACK-03,38000 + 18000,Tiền mặt,56000,0,27,UTH Canteen - Main Counter/00027,106,260-11-000018,56000,done
+DON-16,Tiền mặt có trả lại,1,1,UTH-SNACK-01,20000,Tiền mặt,50000,30000,27,UTH Canteen - Main Counter/00027,107,260-11-000019,20000,done
+DON-17,Tiền mặt có trả lại,1,1,UTH-SNACK-02,12000,Tiền mặt,20000,8000,27,UTH Canteen - Main Counter/00027,108,260-11-000020,12000,done
+DON-18,Tiền mặt có trả lại,1,1,UTH-DRINK-03,15000,Tiền mặt,20000,5000,27,UTH Canteen - Main Counter/00027,109,260-11-000021,15000,done
+DON-19,Tiền mặt có trả lại,1,1,UTH-FAST-01,30000,Tiền mặt,50000,20000,27,UTH Canteen - Main Counter/00027,110,260-11-000022,30000,done
+DON-20,Tiền mặt có trả lại,1,1,UTH-NOODLE-04,35000,Tiền mặt,50000,15000,27,UTH Canteen - Main Counter/00027,111,260-11-000023,35000,done
+DON-21,Tiền mặt có trả lại,1,1,UTH-SNACK-04,18000,Tiền mặt,50000,32000,27,UTH Canteen - Main Counter/00027,112,260-11-000024,18000,done
+DON-22,Tiền mặt có trả lại,1,1,UTH-FAST-02,32000,Tiền mặt,50000,18000,27,UTH Canteen - Main Counter/00027,113,260-11-000025,32000,done
+DON-23,"Chuyển khoản mô phỏng, một món",1,1,UTH-RICE-01,35000,Chuyển khoản mô phỏng,35000,0,27,UTH Canteen - Main Counter/00027,114,260-11-000026,35000,done
+DON-24,"Chuyển khoản mô phỏng, một món",1,1,UTH-RICE-02,40000,Chuyển khoản mô phỏng,40000,0,27,UTH Canteen - Main Counter/00027,115,260-11-000027,40000,done
+DON-25,"Chuyển khoản mô phỏng, một món",1,1,UTH-NOODLE-03,35000,Chuyển khoản mô phỏng,35000,0,27,UTH Canteen - Main Counter/00027,116,260-11-000028,35000,done
+DON-26,"Chuyển khoản mô phỏng, một món",1,1,UTH-DRINK-02,22000,Chuyển khoản mô phỏng,22000,0,27,UTH Canteen - Main Counter/00027,117,260-11-000029,22000,done
+DON-27,"Chuyển khoản mô phỏng, nhiều món",2,1 + 1,UTH-RICE-03 + UTH-DRINK-01,35000 + 18000,Chuyển khoản mô phỏng,53000,0,27,UTH Canteen - Main Counter/00027,118,260-11-000030,53000,done
+DON-28,"Chuyển khoản mô phỏng, nhiều món",2,1 + 1,UTH-RICE-04 + UTH-SNACK-02,35000 + 12000,Chuyển khoản mô phỏng,47000,0,27,UTH Canteen - Main Counter/00027,119,260-11-000031,47000,done
+DON-29,"Chuyển khoản mô phỏng, nhiều món",2,1 + 1,UTH-FAST-02 + UTH-DRINK-05,32000 + 15000,Chuyển khoản mô phỏng,47000,0,27,UTH Canteen - Main Counter/00027,120,260-11-000032,47000,done
+DON-30,"Chuyển khoản mô phỏng, nhiều món",2,1 + 1,UTH-SNACK-03 + UTH-SNACK-04,18000 + 18000,Chuyển khoản mô phỏng,36000,0,27,UTH Canteen - Main Counter/00027,121,260-11-000033,36000,done

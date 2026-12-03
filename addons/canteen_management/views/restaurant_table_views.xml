@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_canteen_table_qr" model="ir.ui.view">
+        <field name="name">canteen.restaurant.table.qr</field>
+        <field name="model">restaurant.table</field>
+        <field name="inherit_id" ref="pos_restaurant.view_restaurant_table_form"/>
+        <field name="arch" type="xml">
+            <field name="seats" position="after">
+                <button name="action_canteen_table_qr" type="object" string="Table QR"
+                        groups="canteen_management.group_canteen_manager" invisible="not id" class="oe_link"/>
+            </field>
+        </field>
+    </record>
+</odoo>

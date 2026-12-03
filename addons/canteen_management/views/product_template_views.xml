@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_canteen_product_menu" model="ir.ui.view">
+        <field name="name">canteen.product.menu</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_only_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='general_information']" position="after">
+                <page name="canteen_menu" string="Canteen menu" groups="canteen_management.group_canteen_manager">
+                    <group>
+                        <field name="canteen_published"/>
+                        <field name="canteen_is_out_of_stock"/>
+                        <field name="canteen_category"/>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>
