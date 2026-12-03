@@ -5,9 +5,6 @@
 [![Container](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)](https://www.docker.com/)
 [![Language](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![License](https://img.shields.io/badge/License-LGPL--3-blue.svg)](https://www.gnu.org/licenses/lgpl-3.0.html)
-[![Release MVP](https://img.shields.io/badge/Release-v1.0.0--mvp-success.svg)](backups/uth_canteen_db_v1.0.0_mvp.zip)
-[![Automated Tests](https://img.shields.io/badge/Automated%20Tests-62%2F62%20PASS-brightgreen.svg)](scripts/verify_handover_suite.py)
-[![Zero Defect](https://img.shields.io/badge/Quality-Zero%20Defect-gold.svg)](docs/handover-checklist.md)
 
 Hệ thống Hoạch định Nguồn lực Doanh nghiệp (ERP) chuyên biệt cho chuỗi căn tin trường **Đại học Giao thông vận tải TP.HCM (UTH)**, được phát triển trên nền tảng **Odoo 20.0 Community** và **PostgreSQL 16**. Hệ thống tích hợp toàn diện từ Mua hàng (Purchase), Quản lý Tồn kho (Inventory), Bán lẻ tại quầy (POS Restaurant), Điều phối Bếp (KDS) đến Đặt suất ăn & Gọi món bằng mã QR động (Online Meal Booking).
 
@@ -44,8 +41,8 @@ flowchart LR
 
 * **Chuỗi cung ứng minh bạch (SCM):** Quản lý 5 nhà cung cấp uy tín, mua 10 nguyên vật liệu định lượng rõ ràng với phiếu nhập kho 3 bước.
 * **Bán lẻ thông minh (POS Restaurant):** Phân định rạch ròi giữa đơn ăn tại bàn (`dine_in`) gắn bàn vật lý và đơn mang về (`takeaway`) **triệt tiêu 100% bàn ảo**, tránh ô nhiễm dữ liệu báo cáo bàn ăn.
-* **Đặt suất ăn trực tuyến (Meal Booking QR):** Hỗ trợ sinh viên và giảng viên đặt cơm trước theo 3 ca ăn, sinh mã QR định danh và mã PIN bảo mật 4 chữ số, ngăn chặn gian lận giả mạo giá (Zero-Trust Price Tampering).
-* **Màn hình bếp chuyên dụng (KDS):** Tự động điều phối theo trạng thái luồng (`draft` $\rightarrow$ `confirmed` $\rightarrow$ `serving` $\rightarrow$ `done`), cảnh báo quá tải và quản lý hủy món an toàn.
+* **Đặt trước suất ăn (Meal Booking):** Hỗ trợ đặt suất theo ca, giới hạn sức chứa và ghi nhận phục vụ. Đơn gọi món qua QR dùng giá do POS tính và có đường dẫn theo dõi riêng.
+* **Màn hình bếp (KDS):** Bếp nhận đơn, bắt đầu chế biến và báo sẵn sàng. Thu ngân ghi nhận giao món. Bếp có thể báo hết món.
 
 ---
 
@@ -74,7 +71,7 @@ graph TD
     subgraph Storage_Layer ["Tầng Lưu Trữ & Toàn Vẹn Dữ Liệu"]
         DBVolume["Volume: postgres_data<br/>PostgreSQL Data Directory"]
         OdooVolume["Volume: odoo_data<br/>Filestore & Session Storage"]
-        BackupZip["Gói Sao Lưu Chuẩn MVP<br/>uth_canteen_db_v1.0.0_mvp.zip<br/>Mã băm SHA-256 xác thực tự động"]
+        BackupZip["Gói sao lưu Odoo được bàn giao kèm SHA-256"]
     end
 
     Browser -->|"HTTP / WebSocket (JSON-RPC :8069)"| Odoo
@@ -97,7 +94,7 @@ Dự án được thực hiện trong 3 tuần theo mô hình Scrum/Agile với 
 | **TV2** | **Trọng Nghĩa** | `TN-Kieran` | **Purchase & Inventory Lead**<br/>• Thiết kế phân hệ Mua hàng (`purchase`) & Tồn kho (`stock`) tại `functional/purchase_inventory/`.<br/>• Quản lý danh mục sản phẩm POS, nhà cung cấp & nguyên vật liệu.<br/>• Quy trình mua hàng RFQ $\rightarrow$ PO $\rightarrow$ Nhập kho, nhận thiếu/backorder, kiểm kê & Reordering Rule. | [KAN-119](https://nguyenthinhk52005.atlassian.net/browse/KAN-119) |
 | **TV3** | **Văn Tạ Huy Thiên** | `TaHuyThienVan` | **POS & Reporting Lead**<br/>• Thiết kế điểm bán lẻ POS Restaurant & Báo cáo tại `functional/pos_reporting/`.<br/>• Nghiệp vụ phân tách đơn tại bàn (`dine_in`) và mang về (`takeaway`), quản lý ca bán hàng & thanh toán.<br/>• Đồng bộ danh mục TV2, xử lý giao dịch POS & báo cáo đối soát doanh thu. | [KAN-120](https://nguyenthinhk52005.atlassian.net/browse/KAN-120) |
 | **TV4** | **Dịch Viết Đức** | `dichvietduc2005` | **Backend Odoo & Booking Lead**<br/>• Phát triển mô hình dữ liệu & nghiệp vụ lõi tại `addons/canteen_management/models/`.<br/>• Triển khai ca ăn (`canteen.meal.slot`), đặt suất ăn (`canteen.meal.booking`) & mở rộng `res.partner` sinh viên.<br/>• Kiểm soát vòng đời trạng thái đơn (`draft` $\rightarrow$ `confirmed` $\rightarrow$ `serving` $\rightarrow$ `done`) & khóa đồng thời (`SELECT FOR UPDATE`) chống overbooking. | [KAN-121](https://nguyenthinhk52005.atlassian.net/browse/KAN-121) |
-| **TV5** | **Huỳnh Anh Phú** | `AnhPhu2306` | **UI, Security & QA Lead**<br/>• Phát triển giao diện Views/Menus, bảo mật & kiểm thử tại `addons/canteen_management/{views,security,tests}/`.<br/>• Ma trận phân quyền chuẩn Odoo 20 (`security/canteen_security.xml`, `security/ir.model.access.csv`, `security/canteen_rules.xml`).<br/>• Kiểm thử tự động (Automated Tests), kịch bản UAT & hỗ trợ nghiệm thu Demo. | [KAN-122](https://nguyenthinhk52005.atlassian.net/browse/KAN-122) |
+| **TV5** | **Huỳnh Anh Phú** | `AnhPhu2306` | **UI, Security & QA Lead**<br/>• Phát triển giao diện Views/Menus, bảo mật & kiểm thử tại `addons/canteen_management/{views,security,tests}/`.<br/>• Ma trận phân quyền chuẩn Odoo 20 (`security/canteen_security.xml`, `security/ir.access.csv`, `security/canteen_rules.xml`).<br/>• Kiểm thử tự động (Automated Tests), kịch bản UAT & hỗ trợ nghiệm thu Demo. | [KAN-122](https://nguyenthinhk52005.atlassian.net/browse/KAN-122) |
 
 > **Quản trị Repository & Điều phối dự án:** **Nguyễn Hoàng Gia Thịnh** (`ThinhNguyen2005` / `nguyenthinhk52005@gmail.com`) — Repository Owner (`ThinhNguyen2005/uth-canteen-erp`) & Quản trị hệ thống Jira `KAN`.
 
@@ -151,67 +148,51 @@ Chờ khoảng 15-30 giây cho PostgreSQL khởi động hoàn tất và Odoo l�
 
 Người dùng có thể lựa chọn 1 trong 2 phương án dưới đây:
 
-##### 👉 Phương án 1 (Khuyến nghị - Nhanh nhất): Khôi phục Cơ Sở Dữ Liệu MVP v1.0.0
-Chỉ mất **5 giây** để có ngay CSDL đầy đủ hạt giống seed data (13 món, 8 bàn, 5 NCC, 10 NVL, 3 ca ăn):
-```powershell
-# Trên Windows:
-powershell -ExecutionPolicy Bypass -File scripts\restore_db.ps1 backups\uth_canteen_db_v1.0.0_mvp.zip uth_canteen_db
+##### Phương án 1. Khôi phục bản sao lưu bàn giao
 
-# Trên Linux / macOS:
-chmod +x scripts/restore_db.sh
-./scripts/restore_db.sh backups/uth_canteen_db_v1.0.0_mvp.zip uth_canteen_db
-```
+Đặt tệp ZIP và SHA-256 đi kèm vào cùng thư mục. Ví dụ dưới đây khôi phục vào CSDL mới uth_canteen_demo.
 
-##### 👉 Phương án 2 (Tùy chọn): Khởi tạo và Cài đặt Module từ Dòng lệnh
-Nếu muốn tự khởi tạo một cơ sở dữ liệu trống và nạp module từ mã nguồn:
-```bash
-docker compose exec odoo odoo -d uth_canteen_db --db_host=db -r odoo -w change_this_password -i canteen_management --stop-after-init
-docker compose restart odoo
-```
-Sau đó mở trình duyệt web truy cập: **`http://localhost:8069`**.
+~~~powershell
+powershell -ExecutionPolicy Bypass -File scripts/restore_db.ps1 .\backups\KAN-191-demo-backup.zip uth_canteen_demo
+~~~
+
+~~~bash
+./scripts/restore_db.sh backups/KAN-191-demo-backup.zip uth_canteen_demo
+~~~
+
+##### Phương án 2. Cài phân hệ trên CSDL mới
+
+~~~bash
+docker compose exec -T odoo odoo db --config /etc/odoo/odoo.conf init uth_canteen_db --country VN
+docker compose exec -T odoo odoo module install -c /etc/odoo/odoo.conf -d uth_canteen_db canteen_management
+~~~
+
+Đồng bộ thông tin kết nối trong .env và config/odoo.conf. Truy cập http://localhost:8069/web/login?db=uth_canteen_db. Để cài toàn bộ dữ liệu mẫu Odoo, dùng --with-demo trên CSDL thử nghiệm. Gói bàn giao KAN-191 có dữ liệu mẫu căn tin.
 
 ---
 
 ## 5. Hướng Dẫn Sao Lưu & Khôi Phục CSDL MVP
 
-Gói phát hành MVP v1.0.0 được đóng gói nguyên khối chuẩn định dạng Odoo Database Archive kèm mã băm mật mã SHA-256 bảo vệ toàn vẹn:
+Tạo gói ZIP Odoo và SHA-256 từ cơ sở dữ liệu đang chạy. Chuyển giao gói demo ngoài Git. Quy trình restore yêu cầu tên CSDL mới và dừng ngay nếu PostgreSQL báo lỗi.
 
-* **Tệp gói nén sao lưu:** [backups/uth_canteen_db_v1.0.0_mvp.zip](backups/uth_canteen_db_v1.0.0_mvp.zip) (3.79 KB)
-* **Tệp mã băm SHA-256:** [backups/uth_canteen_db_v1.0.0_mvp.sha256](backups/uth_canteen_db_v1.0.0_mvp.sha256)
-* **Mã băm SHA-256 cố định (Deterministic Build):**
-  ```text
-  e0db1a08f36e38b89378dbe657b0b56de252073936e77e8084ed4b82c468da94
-  ```
+~~~powershell
+powershell -ExecutionPolicy Bypass -File scripts/backup_db.ps1 -DatabaseName uth_canteen_db
+powershell -ExecutionPolicy Bypass -File scripts/restore_db.ps1 -BackupFile .\backups\KAN-191-demo-backup.zip -VerifyOnly
+~~~
 
-### 5.1. Khôi Phục Cơ Sở Dữ Liệu Nhanh (Restore Database)
+~~~bash
+./scripts/backup_db.sh uth_canteen_db
+./scripts/restore_db.sh backups/KAN-191-demo-backup.zip --verify-only
+~~~
 
-#### Cách 1: Sử dụng PowerShell (Môi trường Windows)
-```powershell
-powershell -ExecutionPolicy Bypass -File scripts\restore_db.ps1 backups\uth_canteen_db_v1.0.0_mvp.zip uth_canteen_db
-```
-
-#### Cách 2: Sử dụng POSIX Bash (Môi trường Linux / macOS / Docker CI)
-```bash
-chmod +x scripts/restore_db.sh
-./scripts/restore_db.sh backups/uth_canteen_db_v1.0.0_mvp.zip uth_canteen_db
-```
-
-### 5.2. Xuất Gói Sao Lưu Mới (Backup Database)
-```powershell
-# Chạy sao lưu trực tiếp từ container đang hoạt động
-powershell -ExecutionPolicy Bypass -File scripts\backup_db.ps1
-
-# Hoặc xuất gói sao lưu tĩnh / kiểm thử ngoại tuyến không cần container
-powershell -ExecutionPolicy Bypass -File scripts\backup_db.ps1 -ForceOffline
-```
-*Chi tiết cơ chế phục hồi và cấu trúc nội tại gói nén xem thêm tại:* [docs/release-mvp-guide.md](docs/release-mvp-guide.md).
+Gói SQL minh họa uth_canteen_db_v1.0.0_mvp.zip trong lịch sử kho mã thiếu schema Odoo và bị trình kiểm tra từ chối. Xem [hướng dẫn phát hành](docs/release-mvp-guide.md) để tạo và nghiệm thu gói thay thế.
 
 ---
 
 ## 6. Danh Mục Tài Khoản Phân Quyền & Vai Trò Demo
 
 ### 6.1. Tài Khoản Đăng Nhập Hệ Thống Odoo (Internal Users)
-Các tài khoản quản trị và nhân viên nội bộ đăng nhập trực tiếp tại cổng `http://localhost:8069/web/login`:
+Các tài khoản demo có trong CSDL nạp dữ liệu mẫu và đăng nhập tại `http://localhost:8069/web/login`:
 
 | Tên Hiển Thị | Email / Login | Mật Khẩu | Nhóm Quyền RBAC Odoo | Quyền Hạn Thực Tế |
 |:---|:---|:---:|:---|:---|
@@ -220,7 +201,7 @@ Các tài khoản quản trị và nhân viên nội bộ đăng nhập trực t
 | **Cashier Staff** | `cashier@uth.edu.vn` | `uth@2026` | `canteen_management.group_canteen_cashier` | Thu ngân: Mở/đóng phiên POS, bán hàng tại bàn / mang về, nhận tiền, in hóa đơn. |
 
 ### 6.2. Hồ Sơ Khách Hàng Demo Mẫu (Demo Customer Profiles)
-Khách hàng đặt món và vé ăn trực tiếp qua Web QR Portal không cần đăng nhập tài khoản backend Odoo:
+Khách gọi món công khai qua QR. Phiếu đặt trước theo ca sử dụng tài khoản có nhóm đặt suất. Hồ sơ đối tác mẫu dùng khi thử các luồng nghiệp vụ.
 
 | Tên Khách Hàng | Email Đối Tác (`res.partner`) | Nhóm Quyền Nghiệp Vụ | Hành Vi Thử Nghiệm |
 |:---|:---|:---|:---|
@@ -232,7 +213,7 @@ Khách hàng đặt món và vé ăn trực tiếp qua Web QR Portal không cầ
 
 ## 7. Danh Mục Dữ Liệu Hạt Giống Chuẩn Hóa (Seed Dataset)
 
-Toàn bộ dữ liệu mẫu được định nghĩa trong [canteen_demo_data.xml](addons/canteen_management/demo/canteen_demo_data.xml) và các tệp danh mục của TV2:
+Toàn bộ dữ liệu mẫu được định nghĩa trong [canteen_demo_data.xml](addons/canteen_management/demo/canteen_demo_data.xml) và [dữ liệu demo mua hàng](addons/canteen_management/demo/canteen_purchase_demo.xml).
 
 ### 7.1. Danh Mục 13 Món Ăn Thành Phẩm (Chuẩn Odoo 20)
 Khớp 100% định nghĩa trong CSDL (`canteen_published=True`, `canteen_is_out_of_stock=False`, `canteen_category`):
@@ -270,7 +251,7 @@ Phân bổ trên 3 tầng/sảnh thực tế, vượt qua thuật toán kiểm �
 
 ## 8. Bộ Kịch Bản Kiểm Thử Tự Động (Automated Testing)
 
-Dự án áp dụng quy trình kiểm thử tự động đa tầng (Multi-tier Test Suites) đảm bảo chất lượng Zero Defect:
+Các script dưới đây kiểm tra dữ liệu, tài liệu, gói phát hành và mô phỏng một số luồng. Đặt biến môi trường CANTEEN_RELEASE_ARCHIVE tới tệp ZIP thực tế trước khi chạy kiểm toán release và bàn giao. Kiểm thử Odoo và phục hồi thực tế là bước nghiệm thu riêng.
 
 ```bash
 # 1. Chạy Suite Kiểm Thử Tích Hợp Đa Phân Hệ E2E (29 kịch bản)
@@ -283,11 +264,13 @@ uv run --locked python scripts/verify_release_mvp.py
 uv run --locked python scripts/verify_handover_suite.py
 ```
 
-### Bảng Tổng Hợp Kết Quả Kiểm Thử Toàn Diện:
-* **Kiểm thử Tích hợp E2E (KAN-132):** **29/29 PASS (100%)** — Kiểm tra an ninh IDOR, Zero-Trust Price Tampering, Concurrency Lock đa luồng, Khóa đơn Takeaway và 2D AABB Collision.
-* **Kiểm toán Release MVP (KAN-133):** **18/18 PASS (100%)** — Kiểm tra siêu dữ liệu version 20.0.1.0.0, 6 phân hệ phụ thuộc, tính toàn vẹn gói ZIP, mã băm SHA-256 và phục hồi môi trường sạch.
-* **Kiểm toán Bàn giao Toàn diện (KAN-134):** **15/15 PASS (100%)** — Đối soát chéo tài liệu, liên kết, dataset, cấu hình môi trường và tính sẵn sàng chuyển giao.
-* **TỔNG CỘNG:** **62/62 Kịch bản ĐẠT CHUẨN ZERO DEFECT 100% (0 LỖI)**.
+### Kiểm thử phân hệ trên Odoo
+
+~~~bash
+docker compose exec -T odoo /entrypoint.sh odoo -d uth_canteen_demo --test-tags /canteen_management --stop-after-init --no-http
+~~~
+
+Kiểm tra QR và bếp sau khi mở phiên trên cấu hình UTH Canteen Demo. Quản lý in QR quầy từ cấu hình POS và QR bàn từ biểu mẫu bàn. Khách gọi món qua QR, bếp mở **Canteen Management → Operations → Kitchen Display** và thu ngân xác nhận đã giao. Xem [hướng dẫn bàn giao](docs/release-mvp-guide.md).
 
 ---
 
@@ -306,8 +289,8 @@ uth-canteen-erp/
 │       ├── tests/                        # Khung kiểm thử tự động của phân hệ (TV5)
 │       └── views/                        # Giao diện người dùng XML, menus, Kanban, Form, List
 ├── backups/                              # Thư mục lưu trữ các bản phát hành CSDL chính thức
-│   ├── uth_canteen_db_v1.0.0_mvp.zip     # Gói sao lưu MVP chính thức (manifest + dump.sql + filestore)
-│   └── uth_canteen_db_v1.0.0_mvp.sha256  # Mã băm SHA-256 xác thực tự động
+│   ├── uth_canteen_db_v1.0.0_mvp.zip     # Gói minh họa lịch sử, không dùng để restore
+│   └── uth_canteen_db_v1.0.0_mvp.sha256  # Mã băm của gói minh họa
 ├── config/                               # Tệp cấu hình máy chủ Odoo
 │   ├── odoo.conf                         # Cấu hình runtime thực tế (được chặn trong .gitignore)
 │   └── odoo.conf.example                 # Mẫu cấu hình an toàn cho môi trường sạch

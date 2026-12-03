@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="partner_supplier_an_sang" model="res.partner">
+        <field name="name">Công ty Thực phẩm An Sáng UTH</field>
+        <field name="supplier_rank" eval="1"/>
+        <field name="is_company" eval="True"/>
+    </record>
+    <record id="partner_supplier_da_lat" model="res.partner">
+        <field name="name">Hợp tác xã Nông sản Đà Lạt Xanh</field>
+        <field name="supplier_rank" eval="1"/>
+        <field name="is_company" eval="True"/>
+    </record>
+    <record id="partner_supplier_tan_thuan" model="res.partner">
+        <field name="name">Công ty Thực phẩm Tân Thuận</field>
+        <field name="supplier_rank" eval="1"/>
+        <field name="is_company" eval="True"/>
+    </record>
+    <record id="partner_supplier_vinh_hao" model="res.partner">
+        <field name="name">Nhà phân phối Đồ uống Sông Xanh</field>
+        <field name="supplier_rank" eval="1"/>
+        <field name="is_company" eval="True"/>
+    </record>
+    <record id="partner_supplier_gia_vi_viet" model="res.partner">
+        <field name="name">Công ty Gia vị Hương Việt</field>
+        <field name="supplier_rank" eval="1"/>
+        <field name="is_company" eval="True"/>
+    </record>
+    <record id="raw_rice_st25" model="product.product">
+        <field name="name">Gạo thơm ST25 Thượng hạng (Bao 25kg)</field>
+        <field name="default_code">UTH-RAW-01</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="sale_ok" eval="False"/>
+        <field name="standard_price" eval="24000.0"/>
+        <field name="uom_id" ref="uom.product_uom_kgm"/>
+    </record>
+    <record id="raw_chicken_thigh" model="product.product">
+        <field name="name">Đùi gà tươi góc tư công nghiệp CP</field>
+        <field name="default_code">UTH-RAW-02</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="sale_ok" eval="False"/>
+        <field name="standard_price" eval="46000.0"/>
+        <field name="uom_id" ref="uom.product_uom_kgm"/>
+    </record>
+    <record id="raw_pork_rib" model="product.product">
+        <field name="name">Sườn non heo tươi Vissan</field>
+        <field name="default_code">UTH-RAW-03</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="sale_ok" eval="False"/>
+        <field name="standard_price" eval="115000.0"/>
+        <field name="uom_id" ref="uom.product_uom_kgm"/>
+    </record>
+    <record id="raw_beef_tenderloin" model="product.product">
+        <field name="name">Thịt bắp bò hoa tươi chuẩn Việt</field>
+        <field name="default_code">UTH-RAW-04</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="sale_ok" eval="False"/>
+        <field name="standard_price" eval="185000.0"/>
+        <field name="uom_id" ref="uom.product_uom_kgm"/>
+    </record>
+    <record id="raw_pho_noodle" model="product.product">
+        <field name="name">Bánh phở tươi truyền thống trong ngày</field>
+        <field name="default_code">UTH-RAW-05</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="sale_ok" eval="False"/>
+        <field name="standard_price" eval="18000.0"/>
+        <field name="uom_id" ref="uom.product_uom_kgm"/>
+    </record>
+    <record id="raw_cooking_oil" model="product.product">
+        <field name="name">Dầu ăn thực vật Cái Lân (Can 25L)</field>
+        <field name="default_code">UTH-RAW-06</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="sale_ok" eval="False"/>
+        <field name="standard_price" eval="750000.0"/>
+        <field name="uom_id" ref="uom.product_uom_unit"/>
+    </record>
+    <record id="raw_green_tea" model="product.product">
+        <field name="name">Trà lài Tân Cương ướp hoa tươi</field>
+        <field name="default_code">UTH-RAW-07</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="sale_ok" eval="False"/>
+        <field name="standard_price" eval="90000.0"/>
+        <field name="uom_id" ref="uom.product_uom_kgm"/>
+    </record>
+    <record id="raw_condensed_milk" model="product.product">
+        <field name="name">Sữa đặc có đường Ông Thọ xanh lá (Thùng 48 lon)</field>
+        <field name="default_code">UTH-RAW-08</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="sale_ok" eval="False"/>
+        <field name="standard_price" eval="1120000.0"/>
+        <field name="uom_id" ref="uom.product_uom_unit"/>
+    </record>
+    <record id="raw_vegetable_mix" model="product.product">
+        <field name="name">Rau củ hỗn hợp nhặt sẵn Đà Lạt (Cà rốt bắp cải dưa leo)</field>
+        <field name="default_code">UTH-RAW-09</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="sale_ok" eval="False"/>
+        <field name="standard_price" eval="22000.0"/>
+        <field name="uom_id" ref="uom.product_uom_kgm"/>
+    </record>
+    <record id="raw_egg_chicken" model="product.product">
+        <field name="name">Trứng gà tươi công nghiệp Ba Huân (Vỉ 30 quả)</field>
+        <field name="default_code">UTH-RAW-10</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="sale_ok" eval="False"/>
+        <field name="standard_price" eval="75000.0"/>
+        <field name="uom_id" ref="uom.product_uom_unit"/>
+    </record>
+</odoo>

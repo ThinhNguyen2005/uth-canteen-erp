@@ -56,5 +56,13 @@
     </record>
     <menuitem id="menu_canteen_meal_slots" name="Meal Slots"
               parent="menu_canteen_configuration" action="action_canteen_meal_slots"
-              groups="canteen_management.group_canteen_manager" sequence="10"/>
+              groups="canteen_management.group_canteen_manager,canteen_management.group_canteen_kitchen" sequence="10"/>
+    <record id="action_canteen_kitchen" model="ir.actions.act_url">
+        <field name="name">Kitchen Display</field>
+        <field name="url">/canteen/kitchen</field>
+        <field name="target">new</field>
+    </record>
+    <menuitem id="menu_canteen_kitchen" name="Kitchen Display"
+              parent="menu_canteen_operations" action="action_canteen_kitchen" sequence="20"
+              groups="canteen_management.group_canteen_kitchen,canteen_management.group_canteen_cashier"/>
 </odoo>

@@ -1,1 +1,8 @@
 id,name,model_id,group_id/id,operation,domain
+access_slot_customer,Customer available slots,canteen.meal.slot,group_canteen_user,r,"[('active', '=', True), ('state', '=', 'open')]"
+access_slot_kitchen,Kitchen active slots,canteen.meal.slot,group_canteen_kitchen,r,"[('active', '=', True), ('state', 'in', ('open', 'full'))]"
+access_slot_cashier,Cashier service slots,canteen.meal.slot,group_canteen_cashier,r,"[('active', '=', True), ('state', 'in', ('open', 'full'))]"
+access_slot_manager,Manager slots,canteen.meal.slot,group_canteen_manager,cru,
+access_booking_customer,Customer own bookings,canteen.meal.booking,group_canteen_user,cru,"[('partner_id', '=', user.partner_id.id)]"
+access_booking_cashier,Cashier service bookings,canteen.meal.booking,group_canteen_cashier,r,"[('state', 'in', ('confirmed', 'served')), ('slot_id.active', '=', True), ('slot_id.state', 'in', ('open', 'full'))]"
+access_booking_manager,Manager bookings,canteen.meal.booking,group_canteen_manager,cru,

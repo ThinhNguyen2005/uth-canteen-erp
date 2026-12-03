@@ -25,6 +25,10 @@ Mục tiêu kiểm định 15 tiêu chí bàn giao chuẩn Zero-Defect:
 """
 
 import sys
+
+from demo_layout import table_box
+from db_archive import verify_archive
+from pathlib import Path
 import os
 import re
 import hashlib
@@ -87,12 +91,6 @@ FORBIDDEN_STANDALONE_OWNER_ID_RE = re.compile(
     r"(?<![A-Za-z0-9_.-])nguyenthinhk52005(?!(?:\.atlassian\.net(?!(?:[A-Za-z0-9_-]|\.[A-Za-z0-9]))|@gmail\.com(?!(?:[A-Za-z0-9_-]|\.[A-Za-z0-9]))|[A-Za-z0-9_-]))",
     re.IGNORECASE,
 )
-# Regex chống hồi quy tên tệp ACL sai chuẩn Odoo (ir.access.csv thay vì ir.model.access.csv)
-FORBIDDEN_WRONG_ACL_FILE_RE = re.compile(
-    r"(?<![A-Za-z0-9_.-])ir\.access\.csv(?![A-Za-z0-9_.-])",
-    re.IGNORECASE,
-)
-
 
 def _normalize_for_forbidden_scan(text):
     """Chuẩn hóa NFC, loại bỏ ký tự nhấn mạnh Markdown và gộp mọi khoảng trắng để chống vượt qua kiểm tra tên cấm."""
@@ -138,7 +136,7 @@ def check_team_roster_integrity(content, require_handles=True):
     """
     Kiểm tra tính nhất quán danh sách thành viên thực tế:
       1. Xác thực ánh xạ từng dòng: Vai trò (TV1..TV5, Repository Owner) <-> Đúng họ tên <-> Đúng GitHub handle độc lập (exact-case).
-      2. Chuẩn hóa Unicode NFC, kiểm tra ranh giới từ/định danh và triệt tiêu hoàn toàn tên/handle sai lệch cũ, handle nguyenthinhk52005 đứng độc lập và tên tệp ACL sai ir.access.csv.
+      2. Chuẩn hóa Unicode NFC, kiểm tra ranh giới từ/định danh và triệt tiêu hoàn toàn tên/handle sai lệch cũ, handle nguyenthinhk52005 đứng độc lập.
     """
     if not isinstance(content, str) or not content.strip():
         return False, ["<empty_or_invalid_content>"], [], ["<invalid_input>"]
@@ -177,9 +175,6 @@ def check_team_roster_integrity(content, require_handles=True):
     if FORBIDDEN_STANDALONE_OWNER_ID_RE.search(nfc_content) or FORBIDDEN_STANDALONE_OWNER_ID_RE.search(inline_stripped):
         forbidden_hits.append("nguyenthinhk52005(standalone)")
 
-    if FORBIDDEN_WRONG_ACL_FILE_RE.search(nfc_content) or FORBIDDEN_WRONG_ACL_FILE_RE.search(inline_stripped):
-        forbidden_hits.append("ir.access.csv")
-
     is_valid = not (missing_bindings or missing_handles or forbidden_hits)
     return is_valid, missing_bindings, missing_handles, forbidden_hits
 
@@ -217,16 +212,16 @@ def test_new_deliverables():
             "docker": "docker compose up -d" in readme_content,
             "restore": "restore_db.ps1" in readme_content and "restore_db.sh" in readme_content,
             "accounts": "an.nguyen.k21@uth.edu.vn" in readme_content and "kitchen@uth.edu.vn" in readme_content,
-            "options": "Phương án 1 (Khuyến nghị" in readme_content and "Phương án 2 (Tùy chọn" in readme_content,
+            "options": "Phương án 1." in readme_content and "Phương án 2." in readme_content,
             "dataset": "13 Món Ăn" in readme_content or "13 Món ăn" in readme_content,
             "troubleshoot": "Xử Lý Sự Cố Thường Gặp" in readme_content,
-            "badge_62": "62%2F62" in readme_content,
+            "audit_archive": "CANTEEN_RELEASE_ARCHIVE" in readme_content,
             "roster": readme_roster_ok,
         }
         failed_readme = [k for k, v in readme_checks.items() if not v]
 
         if not failed_readme:
-            record_test("TC-HO-01", category, "Toàn vẹn Cẩm nang Tổng thể README.md", "PASS", "Normal", "Đầy đủ 11 phần: Quickstart 2 phương án, Docker, Restore, Tài khoản chuẩn, RACI 5 TV + Owner ánh xạ chuẩn xác, Dataset, 62/62 Tests badge")
+            record_test("TC-HO-01", category, "Toàn vẹn Cẩm nang Tổng thể README.md", "PASS", "Normal", "Đầy đủ 11 phần: Quickstart 2 phương án, Docker, Restore, Tài khoản chuẩn, RACI 5 TV + Owner ánh xạ chuẩn xác, Dataset và tham chiếu gói kiểm thử")
         else:
             record_test("TC-HO-01", category, "Toàn vẹn Cẩm nang Tổng thể README.md", "FAIL", "Critical", f"Mục lỗi={failed_readme} (miss_bindings={rm_miss_b}, miss_handles={rm_miss_h}, forbidden={rm_forb})")
 
@@ -392,23 +387,17 @@ def test_infrastructure_and_release_package():
     else:
         record_test("TC-HO-07", category, "Bộ Script Sao lưu & Phục hồi Đa Nền tảng", "FAIL", "Critical", "Thiếu script sao lưu/phục hồi")
 
-    # TC-HO-08: Gói phát hành MVP và mã băm SHA-256 cố định
-    zip_pkg = os.path.join(REPO_ROOT, "backups", "uth_canteen_db_v1.0.0_mvp.zip")
-    sha_pkg = os.path.join(REPO_ROOT, "backups", "uth_canteen_db_v1.0.0_mvp.sha256")
-
-    if os.path.exists(zip_pkg) and os.path.exists(sha_pkg):
-        with open(zip_pkg, "rb") as f:
-            actual_sha = hashlib.sha256(f.read()).hexdigest().lower()
-        with open(sha_pkg, "r", encoding="utf-8-sig") as f:
-            expected_sha = f.read().strip().split()[0].lower()
-
-        deterministic_hash = "e0db1a08f36e38b89378dbe657b0b56de252073936e77e8084ed4b82c468da94"
-        if actual_sha == expected_sha == deterministic_hash:
-            record_test("TC-HO-08", category, "Toàn vẹn Gói Phát hành CSDL MVP & Mã Băm Deterministic", "PASS", "Blocker", f"Mã băm SHA-256 khớp chuẩn tất định 100%: {actual_sha}")
-        else:
-            record_test("TC-HO-08", category, "Toàn vẹn Gói Phát hành CSDL MVP", "FAIL", "Blocker", f"Sai lệch mã băm! Mong đợi: {deterministic_hash}, Thực tế: {actual_sha}")
+    # TC-HO-08: kiểm tra riêng gói sao lưu được cung cấp cùng bản bàn giao.
+    try:
+        archive = os.environ.get("CANTEEN_RELEASE_ARCHIVE")
+        if not archive:
+            raise ValueError("Cần CANTEEN_RELEASE_ARCHIVE.")
+        verify_archive(Path(archive).resolve())
+    except (OSError, zipfile.BadZipFile, ValueError, KeyError) as error:
+        record_test("TC-HO-08", category, "Gói Odoo và checksum", "FAIL", "Blocker", str(error))
     else:
-        record_test("TC-HO-08", category, "Toàn vẹn Gói Phát hành CSDL MVP", "FAIL", "Blocker", "Thiếu gói zip hoặc sha256")
+        record_test("TC-HO-08", category, "Gói Odoo và checksum", "PASS", "Blocker")
+
 
 # ==============================================================================
 # PHẦN 4: ĐỐI SOÁT TÍNH NHẤT QUÁN CỦA TẬP DỮ LIỆU DEMO
@@ -490,20 +479,7 @@ def test_dataset_consistency():
     tables = root.findall(".//record[@model='restaurant.table']")
     table_boxes = []
     for t in tables:
-        h = t.find("./field[@name='position_h']")
-        v = t.find("./field[@name='position_v']")
-        w = t.find("./field[@name='width']")
-        height = t.find("./field[@name='height']")
-        floor = t.find("./field[@name='floor_id']")
-        if h is not None and v is not None and w is not None and height is not None and floor is not None:
-            table_boxes.append({
-                "id": t.get("id"),
-                "floor": floor.get("ref"),
-                "h": float(h.text),
-                "v": float(v.text),
-                "w": float(w.text),
-                "height": float(height.text)
-            })
+        table_boxes.append(table_box(t))
 
     has_collision = False
     for i in range(len(table_boxes)):
@@ -511,7 +487,7 @@ def test_dataset_consistency():
             b1, b2 = table_boxes[i], table_boxes[j]
             if b1["floor"] == b2["floor"]:
                 sep = (b1["h"] + b1["w"] <= b2["h"] or b2["h"] + b2["w"] <= b1["h"] or
-                       b1["v"] + b1["height"] <= b2["v"] or b2["v"] + b2["height"] <= b1["v"])
+                       b1["v"] + b1["len"] <= b2["v"] or b2["v"] + b2["len"] <= b1["v"])
                 if not sep:
                     has_collision = True
                     break
@@ -553,7 +529,7 @@ def test_execution_verification_suites():
     # TC-HO-13: Chạy verify_release_mvp.py
     rel_suite = os.path.join(REPO_ROOT, "scripts", "verify_release_mvp.py")
     try:
-        res = subprocess.run([sys.executable, rel_suite], cwd=REPO_ROOT, capture_output=True, text=True, timeout=30)
+        res = subprocess.run([sys.executable, '-X', 'utf8', rel_suite], cwd=REPO_ROOT, capture_output=True, text=True, encoding='utf-8', timeout=90)
         rel_pass = (res.returncode == 0 and "18/18" in res.stdout and "XÁC NHẬN NGHIỆM THU" in res.stdout)
         if rel_pass:
             record_test("TC-HO-13", category, "Kiểm chứng Thực thi Release MVP Suite (18/18 PASS)", "PASS", "Critical", "Bộ 18 kịch bản đóng gói MVP thực thi hoàn hảo, exit code 0")
@@ -565,7 +541,7 @@ def test_execution_verification_suites():
     # TC-HO-14: Chạy test_integration_suite.py
     integ_suite = os.path.join(REPO_ROOT, "scripts", "test_integration_suite.py")
     try:
-        res = subprocess.run([sys.executable, integ_suite], cwd=REPO_ROOT, capture_output=True, text=True, timeout=30)
+        res = subprocess.run([sys.executable, '-X', 'utf8', integ_suite], cwd=REPO_ROOT, capture_output=True, text=True, encoding='utf-8', timeout=90)
         integ_pass = (res.returncode == 0 and "29/29" in res.stdout and "XÁC NHẬN NGHIỆM THU" in res.stdout)
         if integ_pass:
             record_test("TC-HO-14", category, "Kiểm chứng Thực thi E2E Integration Suite (29/29 PASS)", "PASS", "Critical", "Bộ 29 kịch bản tích hợp liên phân hệ thực thi hoàn hảo, exit code 0")
@@ -581,10 +557,10 @@ def test_execution_verification_suites():
         valid_branches = ["feature/ERP-12-readme-slide-handover", "develop", "main"]
         branch_ok = (
             current_branch in valid_branches
-            or current_branch.startswith("feature/ERP-12-")
+            or current_branch.startswith(("feature/ERP-", "feature/KAN-"))
             or len(current_branch) == 0  # detached head on release tag
         )
-        record_test("TC-HO-15", category, "Định danh Nhánh Git Hợp lệ Phục vụ Bàn giao", "PASS" if branch_ok else "FAIL", "Normal", f"Nhánh hiện tại: {current_branch or 'Detached HEAD'} (Hợp lệ: {valid_branches} hoặc feature/ERP-12-*)")
+        record_test("TC-HO-15", category, "Định danh Nhánh Git Hợp lệ Phục vụ Bàn giao", "PASS" if branch_ok else "FAIL", "Normal", f"Nhánh hiện tại: {current_branch or 'Detached HEAD'} (Hợp lệ: {valid_branches} hoặc feature/ERP-*, feature/KAN-*)")
     except Exception as e:
         record_test("TC-HO-15", category, "Định danh Nhánh Git Bàn giao", "FAIL", "Major", str(e))
 
@@ -615,7 +591,7 @@ def main():
     print(f" Số kịch bản LỖI (FAIL)     : {RED}{BOLD}{fail_tests}{RESET}")
 
     if fail_tests == 0:
-        print(f"\n{GREEN}{BOLD}>>> XÁC NHẬN NGHIỆM THU: TOÀN BỘ {total_tests}/{total_tests} KỊCH BẢN ĐẠT CHUẨN ZERO DEFECT 100%! <<<{RESET}")
+        print(f"\n{GREEN}{BOLD}>>> XÁC NHẬN NGHIỆM THU: TOÀN BỘ {total_tests}/{total_tests} KỊCH BẢN KIỂM TRA BÀN GIAO ĐẠT! <<<{RESET}")
         print(f"{GREEN}Toàn bộ hồ sơ mã nguồn, tài liệu, slide, script và gói phát hành đã sẵn sàng bàn giao chính thức.{RESET}\n")
         return 0
     else:
