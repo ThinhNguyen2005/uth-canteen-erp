@@ -2,7 +2,35 @@
 
 Shot list theo thứ tự demo-plan.md. Mở đầu giới thiệu UTH Canteen và revision test. Thuyết minh mỗi bước theo thao tác, trạng thái và kết quả nhìn thấy. Kết thúc bằng các giới hạn đã xác minh. Dùng bản ghi màn hình thật sau dry run, tắt thông báo, che thông tin nhạy cảm, tránh hiển thị mật khẩu và tài khoản thật. Kiểm tra âm thanh và hình trước khi lưu file local. Chưa có video hay link.
 
-Dry run: NOT RUN, chờ addon, booking, ACL và UAT. Known issues: Odoo 20 security load fail, slot workflow guard đang chờ TV4, các phần booking chưa tích hợp. Ghi từng bước Actual / Duration / Issue / Recovery sau khi chạy.
+**KAN-122 / KAN-180 · PENDING DEMO.** Database mục tiêu `uth_canteen_demo`, source tham chiếu `develop@cba2814df8e28bd4c0ffb063b5931691158c0a08`. #41/#42/#43 và #62 đã vào develop. Grant có trong source, quyền tài khoản demo và workflow cần xác minh trên DB mục tiêu.
+
+| Shot | Phần trình bày | Bằng chứng cần ghi |
+|---|---|---|
+| 1 | Giới thiệu dự án, revision và đăng nhập | Màn hình chào, app và role |
+| 2 | Purchase/Inventory | PO, receipt, số lượng tồn trước/sau |
+| 3 | POS | Đơn bán, thanh toán test và trạng thái |
+| 4 | Meal Slot | List/Form/Search, mở ca, capacity |
+| 5 | Booking | Tạo, Confirm, Serve và Cancel một phiếu khác, so sánh count |
+| 6 | Validation, quyền, QR và KDS | Slot Full/Closed, kiểm tra theo role sau reload, QR đặt món, KDS Chờ nấu → Đang nấu → Sẵn sàng giao → Đã giao món và báo hết món |
+| 7 | Reporting và tổng kết | Bộ lọc ngày và số liệu khớp, giới hạn còn lại |
+
+Quay E2E, feedback và playback toàn bản: PENDING HUMAN ACTION. Người trình bày, ngày quay, thời lượng, video gốc, link chia sẻ và lỗi phát sinh: chờ ghi. Ghi từng bước Actual / Duration / Issue / Recovery. TV5 điều phối shot Booking/Slot, TV2 phụ trách Purchase/Inventory, TV3 POS, TV1 Reporting theo phân công được xác nhận. Chỉ dùng dữ liệu demo và che thông tin đăng nhập.
+
+Chuẩn bị tự động đã xác minh registry và quyền đọc qua RPC trên DB mục tiêu. Ba Slot và năm Booking giả lập sẵn sàng để diễn tập. Các bước POS, tồn kho, báo cáo và quay vẫn cần người phụ trách thực hiện và ghi actual.
+
+Preflight được ghi riêng theo database. DB khởi tạo bằng `--with-demo` có POS UTH và phương thức thanh toán mặc định. Cấu hình sẵn là bước chuẩn bị. Phiên quay cần ghi mã PO xác nhận, Receipt hoàn tất, POS order đã thanh toán và báo cáo đối chiếu của đúng bộ giao dịch.
+
+**Preflight TV5 ngày 06/12/2026.** DB cô lập `uth_pr64_qa_d1c8fdce`, source `develop@cba2814`, Odoo 20.0-20261123, PostgreSQL 16.14. POS `UTH Canteen Demo` có 1 phương thức thanh toán được gắn và tiền tệ USD. Toàn DB seed có 5 PO xác nhận, 1 phiếu nhập hoàn tất, 12 POS order đã thanh toán. Dùng mã cấu hình và mã chứng từ để truy vết luồng trình diễn VND với TV2/TV3. TV1 xác nhận báo cáo cùng bộ chứng từ. Bản ghi có tiếng và phản hồi của buổi nghiệm thu vẫn chờ thực hiện.
+
+| Owner | Điều kiện để chạy shot | Evidence cần ghi |
+|---|---|---|
+| TV2 | Chọn nhà cung cấp và sản phẩm lưu kho demo, tạo PO, xác nhận và hoàn tất Receipt. | PO và Receipt, số tồn trước/sau. |
+| TV3 | Xác minh POS VND, phương thức thanh toán test và sản phẩm bán, mở phiên, thanh toán một order. | Phiên và số đơn, thanh toán, trạng thái. |
+| TV1 | Xác nhận tài khoản xem báo cáo và bộ lọc ngày/múi giờ; dùng order/receipt thực tế cùng phiên demo. | Kết quả report đối chiếu với chứng từ. |
+| TV4 | Xác nhận các ca biên, trạng thái, role và behavior Cancel đã thống nhất trước khi diễn. | Contract áp dụng và lỗi backend nếu có. |
+| TV5 | Chạy checklist Booking/Slot với role, thu ảnh và hỗ trợ dry run. | Actual theo shot, link video sau playback và phản hồi của người xem. |
+
+Bản ghi kỹ thuật từng phần gồm UI, RBAC, Booking và walkthrough chứng từ VND trong sandbox TV5. Phiên quay chung cần một bản ghi màn hình có tiếng, thực thi đủ 7 shot, che thông tin đăng nhập và kiểm tra toàn bộ playback trước khi chia sẻ.
 
 Feedback: Người xem ___ | Ngày ___ | Module ___ | Nghiệp vụ ___ | UI ___ | Security ___ | Issues ___ | Đề xuất ___ | Quyết định ___.
 

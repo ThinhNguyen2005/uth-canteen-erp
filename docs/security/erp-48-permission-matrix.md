@@ -1,5 +1,19 @@
 # ERP-48 — Ma trận phân quyền dự thảo
 
+## Ma trận triển khai tại develop cba2814
+
+| Role | Meal Slot hiện tại | Meal Booking hiện tại | Action nghiệp vụ |
+|---|---|---|---|
+| Booking User | Read ca active ở Open/Full/Closed. Policy Closed chờ TV4 xác nhận. | Create/Read/Write theo partner_id chính chủ và guard backend | Cancel phiếu Confirmed chính chủ nếu ca chưa Closed và còn ít nhất 30 phút |
+| Kitchen | Kế thừa Read từ Booking User, thêm grant ca Open/Full active | Kế thừa phạm vi chính chủ | Vận hành KDS theo nhóm Kitchen |
+| Cashier | Kế thừa Read từ Booking User, thêm grant ca Open/Full active | Kế thừa phạm vi chính chủ, thêm Read phiếu Confirmed/Served trong ca active Open/Full | Serve phiếu Confirmed hợp lệ |
+| Manager | Create/Read/Write | Create/Read/Write | Open/Close Slot, Confirm, Cancel Draft/Confirmed, Serve theo guard |
+| Internal không có nhóm căn tin | Không có grant Canteen từ addon | Không có grant Canteen từ addon | Không có action Canteen từ addon |
+
+Các grant trên hai model không cấp Unlink. Cashier và Kitchen kế thừa Booking User, Manager kế thừa cả hai. Domain của grant cùng operation được cộng dồn theo nhóm. Việc cấp Write theo model chịu các guard của backend, gồm ownership và khả năng sửa field/state. Căn cứ `security/ir.access.csv`, `security/canteen_security.xml`, và [xác nhận TV4 trên #64](https://github.com/ThinhNguyen2005/uth-canteen-erp/pull/64#pullrequestreview-6200182025). Cột Meal Slot mô tả source thực tế. Phạm vi Student đọc ca Closed còn chờ xác nhận riêng.
+
+## Lịch sử khảo sát
+
 Trạng thái: PENDING REVIEW. Baseline develop 23fd49d chưa có booking/slot models; ERP-47 mockup là bản nháp chưa review. Không có ACL/record rule được duyệt; bảng sau là đề xuất thảo luận, không cấp quyền triển khai.
 
 CONFIRMED từ security XML: group_canteen_kitchen và group_canteen_cashier imply group_canteen_user; group_canteen_manager imply kitchen và cashier. XML baseline chưa cài được trên Odoo 20. Fixture ERP-53 với patch manifest đã kiểm tra được cây nhóm và membership, chưa xác nhận quyền CRUD. Canteen Admin là vai trò nghiệp vụ yêu cầu phân tích, chưa có group riêng được xác nhận; không đồng nhất với superuser. Internal/portal của Booking User: PENDING REVIEW; SRS yêu cầu đăng nhập tài khoản UTH nhưng không xác định loại user Odoo.

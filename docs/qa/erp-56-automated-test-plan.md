@@ -1,5 +1,11 @@
 # ERP-56 — Kế hoạch automated suite
 
+## Phạm vi triển khai cập nhật
+
+[PR #43](https://github.com/ThinhNguyen2005/uth-canteen-erp/pull/43) đã vào develop. [Biên bản UAT](../uat/acceptance-signoff.md) ghi riêng addon tests và post-tests toàn registry. Bằng chứng concurrency checkpoint gồm 5 ca trên DB biệt lập. Đối chiếu từng outcome của Booking, Slot, ownership, rollback và nhóm quyền theo log của revision tương ứng. ERP-49 vẫn giữ trạng thái thực thi riêng cho từng ID.
+
+## Lịch sử khảo sát
+
 BLOCKED bởi ERP-43/44, model booking, ACL ERP-53 và ERP-54. Chưa có suite concurrency thực thi. Tách kiểm tra ORM model khỏi HttpCase và test quyền trên user thường. Đăng ký tests qua tests/__init__.py, xác minh discovery và test count từ log Odoo 20 ở revision tích hợp.
 
 | Suite | Cases | Dependency |

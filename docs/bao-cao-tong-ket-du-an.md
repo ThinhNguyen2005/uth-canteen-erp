@@ -219,6 +219,12 @@ Module khai báo 4 nhóm quyền phân cấp trong [canteen_security.xml](../add
 
 ---
 
+### 3.4. Giao diện, phân quyền và kiểm thử (TV5)
+
+- Booking và Meal Slot có List/Form/Search, menu và window action trên Odoo Community 20. Booking Form dùng `can_cancel_booking` cho nút Cancel và khóa Note ở trạng thái Served/Cancelled. Confirm dành cho Manager, Serve dành cho Cashier/Manager theo trạng thái hợp lệ.
+- Bốn nhóm Canteen User, Kitchen, Cashier và Manager được kiểm tra cùng quyền kế thừa. Grant Odoo 20 áp dụng domain theo vai trò và `partner_id` cho phạm vi chính chủ. Quyền hiển thị nút và kiểm tra quyền ở backend đều được đối chiếu.
+- Bằng chứng kỹ thuật bao gồm kiểm thử addon, bộ tích hợp, trình duyệt theo vai trò và vòng đời Booking. [Biên bản UAT](uat/acceptance-signoff.md) và [hồ sơ Demo](demo/recording-and-feedback.md) ghi riêng kết quả chuẩn bị, ca nghiệp vụ, defect, retest và xác nhận của người thực hiện.
+
 ## CHƯƠNG 4: KIỂM THỬ, ĐÁNH GIÁ MỨC ĐỘ HOÀN THIỆN & HƯỚNG PHÁT TRIỂN
 
 ### 4.1. Tổng hợp kết quả kiểm thử toàn diện (Cập nhật 05/12/2026)
@@ -245,6 +251,8 @@ Module khai báo 4 nhóm quyền phân cấp trong [canteen_security.xml](../add
 1. **Minh chứng thực nghiệm trên Odoo Education Online:** Theo ghi nhận tại [kan155-so-sanh-community-vs-enterprise-education.md](../functional/pos_reporting/kan155-so-sanh-community-vs-enterprise-education.md), cột Enterprise Education mới đối chiếu qua tài liệu chính thức, chưa có ảnh chụp chạy thử song song trên tài khoản Odoo Edu Online.
 2. **Nghiệm thu UAT thực tế & Video Demo (`KAN-179`, `KAN-180`):** Đã hoàn tất dry-run kỹ thuật trên `uth_canteen_demo`, nhưng vẫn cần người thật diễn tập, quay video demo và điền chữ ký xác nhận vào [acceptance-signoff.md](uat/acceptance-signoff.md) và [recording-and-feedback.md](demo/recording-and-feedback.md).
 3. **Tính năng ngoài phạm vi MVP (Phase 2):** Thanh toán trực tuyến tự động VietQR/MoMo/VNPay qua webhook, cron tự động hủy phiếu No-show sau 15 phút (hiện mới có thiết kế ở SRS), và ứng dụng mobile native / thẻ sinh viên RFID.
+
+TV5 đánh giá phần triển khai kỹ thuật theo từng revision. KAN-179 còn chờ Actual, ảnh và sign-off của tester cho bảy ca. KAN-180 còn chờ bản ghi xuyên suốt có tiếng, playback và phản hồi. Việc đối chiếu Jira và xác minh độc lập gói backup chính thức còn phụ thuộc quyền dự án và bản bàn giao từ TV1.
 
 ### 4.3. Hướng phát triển giai đoạn tiếp theo (Phase 2)
 

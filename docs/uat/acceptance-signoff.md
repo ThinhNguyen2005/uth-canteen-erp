@@ -16,3 +16,45 @@ Human UAT chưa diễn ra. Không có tester, ngày chạy, kết quả nghiệp
     * `kitchen@uth.edu.vn`: truy cập được `Meal Slots` (chỉ đọc), `Kitchen Display` và `/canteen/kitchen/stock`.
   * Clean Restore Test: `KAN-191-demo-backup.zip` (SHA-256 `6eb124b9ec85253d4848089f002e416e44ed930f885c8aa4910ce54562d6f67e`) phục hồi sạch vào `uth_canteen_accept` (`3` slots, `5` bookings, `/web/login?db=uth_canteen_accept` HTTP `200`).
 * **Trạng thái Human UAT Sign-off:** **PENDING HUMAN ACTION** — Chờ TV5 (`@AnhPhu2306`) cùng đại diện nghiệp vụ chạy UAT trực tiếp, điền tên người kiểm thử, ngày chạy và quyết định nghiệm thu cuối cùng.
+
+## Kiểm định lại sau PR #63 (06/12/2026)
+
+Trên `develop@cba2814`, DB riêng `uth_pr64_qa_d1c8fdce`, Odoo 20.0-20261123, PostgreSQL 16.14, fresh install và upgrade exit 0. Fresh install ghi 16 ca addon trong 18 post-tests. Upgrade ghi 16 ca, 0 lỗi. Archive unit 2/2 và Integration 29/29. Release MVP 13/18, Handover 13/15, cả hai exit 1 vì thiếu gói chính thức và checksum trong môi trường kiểm tra. Kết quả clean restore ngày 05/12 thuộc bằng chứng PR #63. TV5 sẽ đối chiếu độc lập sau khi nhận đúng gói.
+
+## Ca kiểm thử nghiệp vụ KAN-179
+
+**PENDING HUMAN ACTION.** Database mục tiêu là `uth_canteen_demo`, Odoo Community 20.0. Source dùng để chuẩn bị nghiệm thu là `develop@cba2814df8e28bd4c0ffb063b5931691158c0a08`. Khi chạy, ghi phiên bản và SHA của môi trường thực tế.
+
+| ID | Role | Thao tác | Expected | Actual | Kết quả | Evidence |
+|---|---|---|---|---|---|---|
+| UAT-01 | Manager | Đăng nhập, List/Form/Search, tạo ca, Open/Close | View đúng, trạng thái và capacity đúng sau reload | — | NOT RUN | — |
+| UAT-02 | Cashier | Tìm và Serve booking hợp lệ, thử lặp | Served, Note readonly, từ chối lặp, không đổi count | — | NOT RUN | — |
+| UAT-03 | Booking User A/B | Tạo phiếu, kiểm tra dữ liệu theo ownership và menu | Chỉ truy cập dữ liệu cho phép theo phạm vi đã duyệt | — | NOT RUN | — |
+| UAT-04 | Booking User, Manager | Thử ca đầy, Cancel quanh cutoff 29/30/31 phút và Slot Closed | Manager hủy draft/confirmed. Chủ phiếu confirmed được hủy ở mốc 31/30 phút nếu ca chưa Closed. Mốc 29 phút hoặc ca Closed bị từ chối. Hủy hợp lệ hoàn sức chứa | — | NOT RUN | — |
+| UAT-05 | Manager, Booking User | Confirm Draft, thử quantity sai và booking trùng | Phiếu hợp lệ được xác nhận, ca lỗi không đổi capacity | — | NOT RUN | — |
+| UAT-06 | Kitchen, Internal | Kiểm tra menu, scope, thao tác trái quyền | Chỉ xem hoặc thao tác theo quyền đã duyệt | — | NOT RUN | — |
+| UAT-07 | Manager | Thử hạ capacity, archive ca còn Confirmed và sửa Note terminal | Backend từ chối theo contract, dữ liệu giữ nguyên | — | NOT RUN | — |
+
+Tester thực tế, ngày chạy, phiên bản runtime, evidence, defect ID và retest còn để trống. Người kiểm thử ghi expected/actual, SHA sửa lỗi và kết quả hồi quy vào từng ca và defect register. TV5 điều phối, người dùng nghiệp vụ thao tác, TV1 xem bằng chứng và ghi quyết định. **Quyết định và người xác nhận: PENDING SIGN-OFF.**
+
+Chuẩn bị tự động ngày 05/12/2026. Odoo 20.0-20261123 và PostgreSQL 16.14 trên DB mục tiêu đã chạy smoke test đọc Slot/Booking 12/12 cho sáu tài khoản riêng. Có ba Slot và năm Booking giả lập mang nhãn KAN-122 UAT. Smoke test và dữ liệu chuẩn bị chưa điền vào kết quả của các ca Human UAT.
+
+Kiểm tra trước phiên xác nhận trang Odoo trả HTTP 200, đăng nhập tự động đạt 6/6 tài khoản. Dữ liệu nền vẫn có một ca Open, Full và Closed, cùng năm phiếu ở bốn trạng thái. Phiếu chạy KAN-122-UAT-DEMO-SESSION ghi thứ tự thao tác, ảnh cần thu và thông tin retest. **PENDING HUMAN ACTION** cho UAT-01 đến UAT-07. Actual, ảnh nghiệp vụ, tester và chữ ký chờ người thực hiện.
+
+## Phiếu sign-off dành cho người thực hiện
+
+Ghi tên tester và role thực tế, ngày giờ, DB, SHA và phiên bản Odoo. Với từng ca UAT-01 đến UAT-07, ghi Expected / Actual / PASS, FAIL hoặc BLOCKED / Screenshot / Defect ID / Retest. Tên ảnh nên có mã ca và role. Ca UAT-04 cần ghi kênh kiểm thử và giờ thực tế; chủ phiếu dùng nút Cancel khi `can_cancel_booking` cho phép. Ghi thời gian bắt đầu ca và thời gian máy chủ khi kiểm tra cutoff.
+
+Tester ___ · Ngày giờ ___ · Số ca PASS ___ · FAIL ___ · BLOCKED ___ · Chưa chạy ___
+
+Quyết định nghiệm thu ___ · Bằng chứng ___ · Người xác nhận ___ · Ngày xác nhận ___
+
+## Ghi kết quả và xác nhận
+
+Mỗi ca UAT-01 đến UAT-07 cần một bản ghi với các trường dưới đây. Kết quả browser kỹ thuật trước đó cho Manager, Cashier và vòng đời Booking là bằng chứng chuẩn bị phiên.
+
+| UAT ID | Tester / Role | Ngày giờ ICT | Database / SHA | Expected | Actual | PASS/FAIL/BLOCKED | Screenshot | Defect ID | Retest | Acceptance / Chữ ký |
+|---|---|---|---|---|---|---|---|---|---|---|
+| ___ | ___ | ___ | ___ | Theo bảng ca | ___ | NOT RUN | ___ | ___ | ___ | ___ |
+
+Phiên nghiệp vụ bổ sung chạy POS → QR đặt món → KDS → báo hết món → báo cáo. TV3 xác nhận giao dịch POS/VND, TV4 xác nhận vòng đời KDS, TV2 xác nhận số tồn liên quan, TV1 duyệt bằng chứng và người thực hiện ghi kết quả. KDS cần ghi rõ bốn mốc Chờ nấu, Đang nấu, Sẵn sàng giao và Đã giao món.
