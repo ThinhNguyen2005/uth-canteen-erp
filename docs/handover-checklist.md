@@ -93,7 +93,10 @@
 ### 3.4. Giao Diện UI, Phân Quyền Bảo Mật & Kiểm Thử (UI, Security & QA — TV5)
 - [x] Đã nạp danh mục 13 món ăn thành phẩm và 3 ca ăn (Ca Trưa 1: 11h-12h, Ca Trưa 2: 12h-13h, Ca Chiều: 17h-18h30) trong dữ liệu mẫu (`demo/canteen_demo_data.xml`) cùng khung thư mục `views/`, `security/`, `tests/`.
 - [x] Đã khởi tạo khung phân quyền Odoo 20 (`security/canteen_security.xml`, `security/ir.access.csv`, `security/canteen_rules.xml`) và kiểm định luồng đặt món QR/PIN, chống IDOR qua bộ kiểm thử tích hợp tự động (`scripts/test_integration_suite.py`).
-- [ ] Hoàn tất merge bộ giao diện Views/Menus chi tiết, kích hoạt bảng ACL/Record Rules thực thi trên `develop` và bộ test trong `addons/canteen_management/tests/` *(đang triển khai tại các nhánh feature của TV5)*.
+- [x] Booking và Meal Slot views, menu, ACL Odoo 20 theo domain và bộ test TV5 đã tích hợp vào `develop@c19254c`. Đối chiếu #32, #33, #41, #42, #43 và #62.
+- [ ] KAN-179 Human UAT trên `uth_canteen_demo`. Chờ tester thực tế ghi Actual, PASS/FAIL, ảnh, defect, retest và sign-off tại [hồ sơ UAT](uat/acceptance-signoff.md).
+- [ ] KAN-180 Video Demo E2E. Chờ dữ liệu Purchase/POS/Reporting, dry run, video thực tế và feedback tại [hồ sơ demo](demo/recording-and-feedback.md).
+- [ ] KAN-122. Đối chiếu Acceptance Criteria, trạng thái và evidence của 12 task trong Jira trước khi đề xuất Done.
 
 ### 3.5. DevOps, Tích Hợp & Đóng Gói Hệ Thống (DevOps & Integration — TV1)
 - [x] Toàn bộ 12 nhiệm vụ Jira của TV1 ([KAN-123](https://nguyenthinhk52005.atlassian.net/browse/KAN-123) đến [KAN-134](https://nguyenthinhk52005.atlassian.net/browse/KAN-134)) hoàn thành 100%.
