@@ -83,7 +83,7 @@ Dự án được tổ chức chặt chẽ với 5 thành viên sở hữu 5 Epi
 | **Trọng Nghĩa** | **TV2 (Purchase / Stock)** | [KAN-119](https://nguyenthinhk52005.atlassian.net/browse/KAN-119) | Danh mục sản phẩm/NCC/NVL, Luồng RFQ ➔ PO ➔ Nhập kho, Backorder & Reordering (`TN-Kieran`) |
 | **Văn Tạ Huy Thiên** | **TV3 (POS / Reporting)** | [KAN-120](https://nguyenthinhk52005.atlassian.net/browse/KAN-120) | POS Restaurant, Sơ đồ 8 bàn vật lý 2D, Triệt tiêu bàn ảo Takeaway & Báo cáo (`TaHuyThienVan`) |
 | **Dịch Viết Đức** | **TV4 (Backend / Booking)** | [KAN-121](https://nguyenthinhk52005.atlassian.net/browse/KAN-121) | Models Odoo (`canteen.meal.slot`, `canteen.meal.booking`, `res.partner`) & Concurrency Lock (`dichvietduc2005`) |
-| **Huỳnh Anh Phú** | **TV5 (UI / Security / QA)** | [KAN-122](https://nguyenthinhk52005.atlassian.net/browse/KAN-122) | Giao diện Views/Menus, Phân quyền `security/ir.model.access.csv` & Rules, Test & UAT (`AnhPhu2306`) |
+| **Huỳnh Anh Phú** | **TV5 (UI / Security / QA)** | [KAN-122](https://nguyenthinhk52005.atlassian.net/browse/KAN-122) | Giao diện Views/Menus, Phân quyền `security/ir.access.csv` & Rules, Test & UAT (`AnhPhu2306`) |
 
 *Quản trị Repository & Điều phối Jira:* **Nguyễn Hoàng Gia Thịnh** (`ThinhNguyen2005` / `nguyenthinhk52005@gmail.com`) — Repository Owner (`ThinhNguyen2005/uth-canteen-erp`).
 
@@ -132,8 +132,8 @@ Quy trình vận hành khép kín xuyên suốt 5 mắt xích nghiệp vụ:
 1. **Mua hàng (TV2):** Tạo RFQ cho Nhà cung cấp `partner_supplier_an_sang` ➔ Phê duyệt đơn mua `PO/2026/0001` (3 nguyên vật liệu).
 2. **Nhập kho (TV2):** Odoo tự động sinh phiếu điều chuyển `WH/IN/0001` ➔ Kiểm đếm & Xác nhận nhập kho ➔ Tồn kho khả dụng tăng tương ứng.
 3. **Bán lẻ POS (TV3):** Thu ngân mở phiên bán hàng POS ➔ Gọi món tại bàn `table_a01` hoặc đơn mang về `takeaway`.
-4. **Backend Đặt suất & Điều phối Bếp (TV4):** Thiết kế mô hình `canteen.meal.slot` / `canteen.meal.booking` & luồng trạng thái `draft` ➔ `confirmed` ➔ `serving` chống overbooking.
-5. **Giao diện UI, Bảo mật & Nhận món (TV5):** Thiết kế Views/Menus, ma trận phân quyền `security/ir.model.access.csv` & mã QR/PIN 4 chữ số ➔ Chuyển trạng thái `done` hoàn tất chu trình.
+4. **Backend Đặt suất & Điều phối Bếp (TV4):** Thiết kế mô hình `canteen.meal.slot`, `canteen.meal.booking`, `canteen_catalog.py`, `canteen_pos_order.py` & luồng trạng thái `received` ➔ `preparing` ➔ `ready` ➔ `completed` chống overbooking.
+5. **Giao diện UI, QR Ordering & KDS (TV5 & Tích hợp `KAN-191`):** Giao diện Backend XML, ma trận phân quyền `security/ir.access.csv`, Web QR Portal (`/canteen/qr/<token>`) & Màn hình Bếp KDS (`/canteen/kitchen`, `/canteen/kitchen/stock`).
 
 ---
 
@@ -155,21 +155,14 @@ Nhóm TV1 đã chủ trì thiết kế và cài đặt 5 cơ chế bảo vệ ng
 
 ---
 
-## 📦 7. Đóng Gói Bản Phát Hành MVP v1.0.0
+## 📦 7. Đóng Gói Bản Phát Hành & So Sánh Nền Tảng (`KAN-155` & `KAN-191`)
 
-* **Gói nén CSDL chính thức:** `backups/uth_canteen_db_v1.0.0_mvp.zip` (3.79 KB).
-* **Cấu trúc chuẩn Odoo Backup Archive:**
-  * `manifest.json`: Khai báo phiên bản 20.0.1.0.0, release tag `v1.0.0-mvp`, đủ 8 modules.
-  * `dump.sql`: Bản xuất CSDL PostgreSQL đầy đủ DDL/DML hạt giống sạch.
-  * `filestore/`: Thư mục chứa tài nguyên ảnh món ăn và logo căn tin UTH.
-* **Tính Tất Định (Reproducible Build):**
-  * Mã băm SHA-256 cố định tuyệt đối giữa mọi lần đóng gói:
-    ```text
-    e0db1a08f36e38b89378dbe657b0b56de252073936e77e8084ed4b82c468da94
-    ```
-* **Bộ Script Tự Động Đa Nền Tảng:**
-  * Windows: `scripts/backup_db.ps1` & `scripts/restore_db.ps1`.
-  * Linux/macOS: `scripts/backup_db.sh` & `scripts/restore_db.sh`.
+* **Gói sao lưu Odoo thực tế (ngoài Git):** `backups/KAN-191-demo-backup.zip` (xuất từ DB sạch `uth_canteen_demo` trên Odoo 20 + PostgreSQL 16).
+  * Mã băm SHA-256 xác thực: `6eb124b9ec85253d4848089f002e416e44ed930f885c8aa4910ce54562d6f67e`.
+  * Bộ script tự động: `scripts/db_archive.py`, `scripts/backup_db.ps1` / `.sh` & `scripts/restore_db.ps1` / `.sh`.
+* **Đối chiếu Community 20.0 vs Enterprise Education (`KAN-155`):**
+  * **Community 20.0 (Self-hosted):** Miễn phí vĩnh viễn (LGPL-3), toàn quyền cài custom addon `canteen_management` (QR Portal, KDS, khóa dòng PostgreSQL), đáp ứng 100% POS + Kho + Báo cáo VND.
+  * **Enterprise Education Online:** Hữu ích để thử nghiệm module chuẩn có sẵn, nhưng giới hạn thời gian học thuật và **không cài được custom Python addon** trên bản SaaS.
 
 ---
 
@@ -286,10 +279,9 @@ Dự án tuân thủ nghiêm ngặt quy trình 4 bước khép kín trước m�
 
 ## 🏁 14. Tổng Kết Bàn Giao Kỹ Thuật
 
-* **Tiến độ nền tảng MVP v1.0.0:** **100% 12 tác vụ DevOps & Tích hợp (`KAN-123`..`KAN-134`)** và khung tích hợp trên `develop` hoàn thành đúng hạn *(các nhánh feature mở rộng của TV4/TV5 tiếp tục merge theo quy trình PR)*.
-* **Chất lượng kỹ thuật:** **62/62 Kịch bản kiểm thử tự động ĐẠT (PASS 100%)**, đạt chuẩn **Zero Defect**.
-* **Khả năng triển khai:** Gói phát hành `uth_canteen_db_v1.0.0_mvp.zip` và bộ script tự động hóa sẵn sàng khôi phục trên mọi máy chủ sạch trong vòng **5 giây**.
-* **Tính sẵn sàng chuyển giao:** Đầy đủ hồ sơ đặc tả, mã nguồn, cấu hình Docker, slide thuyết trình và biên bản nghiệm thu.
+* **Tiến độ mã nguồn & tích hợp (`main` `8ef78ab`):** Hoàn tất hợp nhất **62 PR** (TV1–TV5 & `KAN-191`), bao gồm POS, Kho, Đặt suất ăn, Web QR Portal & KDS.
+* **Chất lượng kỹ thuật:** **29/29** Integration Suite + **18/18** Release MVP Suite + **15/15** Handover Suite + **19/19** Odoo Unit Tests PASS 100%, đã kiểm chứng khôi phục sạch sang `uth_canteen_accept` (`HTTP 200`).
+* **Hạng mục cần hoàn tất trước bảo vệ:** Bổ sung ảnh thử nghiệm trên **Odoo Education Online** (`KAN-155`), hoàn tất **Human UAT & Video Demo** (`KAN-179`/`KAN-180`).
 
 <div class="highlight">
 Hệ thống UTH Canteen ERP chính thức sẵn sàng đưa vào vận hành thử nghiệm (UAT) tại Căn tin Trường Đại học Giao thông vận tải TP.HCM.

@@ -19,6 +19,7 @@ CORE_TABLES = {"ir_module_module", "ir_model_data", "ir_config_parameter", "res_
                "canteen_meal_slot", "canteen_meal_booking"}
 CREATE_TABLE = re.compile(rb'^CREATE TABLE public\.([a-z_]+) \(')
 DUMP_RESTRICT = re.compile(rb'^\\(?:un)?restrict [a-zA-Z0-9]+\s*$')
+DUMP_SKIP_PG17_SET = re.compile(rb'^SET transaction_timeout\s*=\s*0;\s*$')
 
 
 def sha256(path):
@@ -151,7 +152,7 @@ def restore(path, target, *, check_checksum=True):
                 try:
                     with process.stdin:
                         for line in dump:
-                            if not DUMP_RESTRICT.match(line):
+                            if not DUMP_RESTRICT.match(line) and not DUMP_SKIP_PG17_SET.match(line):
                                 process.stdin.write(line)
                 except OSError as error:
                     pipe_error = error

@@ -86,20 +86,20 @@
 - [x] Hỗ trợ in hóa đơn, hiển thị địa điểm phục vụ rõ ràng và tích hợp máy quét mã vạch.
 
 ### 3.3. Phân hệ Backend Odoo, Điều Phối Bếp & Đặt Suất Ăn (Backend Models — TV4)
-- [x] Đã tích hợp 3 mô hình cốt lõi vào nhánh `develop`: ca ăn (`canteen.meal.slot`), đặt suất ăn (`canteen.meal.booking`) và mở rộng hồ sơ đối tác sinh viên (`res.partner`) tại `addons/canteen_management/models/`.
-- [x] Đã chuẩn hóa hợp đồng vòng đời trạng thái món ăn (`draft` $\rightarrow$ `confirmed` $\rightarrow$ `serving` $\rightarrow$ `done`), cờ báo hết món tức thời (`canteen_is_out_of_stock=True`) và kiểm định **An ninh Zero-Trust** chống giả mạo giá (`Price Tampering`) trong bộ kiểm thử tích hợp.
-- [ ] Hoàn tất merge workflow actions (`KAN-163`), guard ràng buộc (`KAN-164`) và khóa đồng thời `SELECT FOR UPDATE` (`KAN-165`) vào `develop` *(đang rà soát tại các PR `#40`, `#44`–`#47` của TV4)*.
+- [x] Đã tích hợp đầy đủ mô hình cốt lõi vào nhánh `main` (`8ef78ab`): ca ăn (`canteen.meal.slot`), đặt suất ăn (`canteen.meal.booking`), mở rộng sinh viên (`res.partner`), danh mục & QR (`canteen_catalog.py`), đơn POS QR/KDS (`canteen_pos_order.py`) tại `addons/canteen_management/models/`.
+- [x] Đã chuẩn hóa hợp đồng vòng đời trạng thái đơn QR (`received` $\rightarrow$ `preparing` $\rightarrow$ `ready` $\rightarrow$ `completed` / `cancelled`), cờ báo hết món tức thời (`canteen_is_out_of_stock=True`) và kiểm định **An ninh Zero-Trust** chống giả mạo giá (`Price Tampering`) trong bộ kiểm thử tích hợp.
+- [x] Đã hoàn tất merge workflow actions (`KAN-163`), guard ràng buộc (`KAN-164`), khóa đồng thời `SELECT FOR UPDATE` (`KAN-165`), kiểm thử tích hợp ORM (`KAN-167`) và mở rộng QR/KDS (`KAN-191`) lên `main` (`8ef78ab`).
 
 ### 3.4. Giao Diện UI, Phân Quyền Bảo Mật & Kiểm Thử (UI, Security & QA — TV5)
-- [x] Đã nạp danh mục 13 món ăn thành phẩm và 3 ca ăn (Ca Trưa 1: 11h-12h, Ca Trưa 2: 12h-13h, Ca Chiều: 17h-18h30) trong dữ liệu mẫu (`demo/canteen_demo_data.xml`) cùng khung thư mục `views/`, `security/`, `tests/`.
-- [x] Đã khởi tạo khung phân quyền Odoo 20 (`security/canteen_security.xml`, `security/ir.access.csv`, `security/canteen_rules.xml`) và kiểm định luồng đặt món QR/PIN, chống IDOR qua bộ kiểm thử tích hợp tự động (`scripts/test_integration_suite.py`).
-- [ ] Hoàn tất merge bộ giao diện Views/Menus chi tiết, kích hoạt bảng ACL/Record Rules thực thi trên `develop` và bộ test trong `addons/canteen_management/tests/` *(đang triển khai tại các nhánh feature của TV5)*.
+- [x] Đã nạp danh mục 13 món ăn thành phẩm, 3 tầng / 8 bàn vật lý, 3 ca ăn, 5 phiếu mẫu và dữ liệu mua hàng demo chuẩn Odoo 20 (`demo/canteen_demo_data.xml`, `demo/canteen_purchase_demo.xml`).
+- [x] Đã kích hoạt phân quyền Odoo 20 (`security/canteen_security.xml`, 7 rule trong `security/ir.access.csv`), kiểm định `19/19` unit test trên DB `uth_canteen_demo` (`0 failed, 0 error(s)`) và `29/29` kịch bản tích hợp (`scripts/test_integration_suite.py`).
+- [x] Đã hoàn tất bộ giao diện Views/Menus (`canteen_meal_slot_views.xml`, `canteen_meal_booking_views.xml`, `canteen_menus.xml`, `canteen_public.xml`, `pos_order_views.xml`, `res_partner_views.xml`), Web QR Portal + KDS (`/canteen/kitchen`) và chạy kiểm chứng thực tế trên trình duyệt (`05/12/2026`). *(Lưu ý: Human UAT & Video Demo thực tế đang chờ TV5 thực hiện ở `KAN-179`/`KAN-180`.)*
 
 ### 3.5. DevOps, Tích Hợp & Đóng Gói Hệ Thống (DevOps & Integration — TV1)
-- [x] Toàn bộ 12 nhiệm vụ Jira của TV1 ([KAN-123](https://nguyenthinhk52005.atlassian.net/browse/KAN-123) đến [KAN-134](https://nguyenthinhk52005.atlassian.net/browse/KAN-134)) hoàn thành 100%.
-- [x] Xây dựng bộ script sao lưu và phục hồi CSDL tự động đa nền tảng (`.ps1` và `.sh`).
-- [x] Đóng gói thành công bản phát hành CSDL MVP `uth_canteen_db_v1.0.0_mvp.zip` tất định (Deterministic Build).
-- [x] Vượt qua quy trình kiểm định Zero Defect Review Loop khắt khe, đạt **0 khuyết tật**.
+- [x] Toàn bộ 12 nhiệm vụ Jira của TV1 ([KAN-123](https://nguyenthinhk52005.atlassian.net/browse/KAN-123) đến [KAN-134](https://nguyenthinhk52005.atlassian.net/browse/KAN-134)) hoàn thành trên Jira.
+- [x] Xây dựng và nâng cấp bộ script sao lưu/phục hồi CSDL (`scripts/db_archive.py`, `.ps1`, `.sh`, bao gồm vá tương thích `pg_dump` v19 → `postgres:16`).
+- [x] Đã xuất và kiểm chứng phục hồi sạch gói sao lưu thật `backups/KAN-191-demo-backup.zip` (SHA-256: `6eb124b9ec85253d4848089f002e416e44ed930f885c8aa4910ce54562d6f67e`) vào `uth_canteen_accept` (`HTTP 200`).
+- [x] Đạt **100% PASS** cả 3 suite kiểm toán (`29/29`, `18/18`, `15/15`) khi đặt `CANTEEN_RELEASE_ARCHIVE` tới gói `KAN-191-demo-backup.zip`.
 
 ---
 
