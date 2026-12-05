@@ -1,5 +1,11 @@
 # KAN-156 (ERP-34) — Kịch bản demo thực tế POS & Reporting (VND) và bằng chứng diễn tập
 
+> **Bổ sung ngày 05/12/2026:** Ảnh trực tiếp và báo cáo ca được đính kèm [KAN-156](https://nguyenthinhk52005.atlassian.net/browse/KAN-156). Trên Odoo Education Online với dữ liệu mẫu tiệm bánh: mở ca 0 đồng, chọn 1 Wholemeal loaf giá 3 đồng, thanh toán tiền mặt, đối soát 1 đơn 3 đồng và chênh lệch 0 đồng, sau đó đóng ca. Đây là môi trường Education, không thay thế bằng chứng giao diện cho phiên Community `Main Counter/00033` bên dưới.
+
+**Đối chiếu yêu cầu review #60:** DM-04 ghi nhận chuyển khoản mô phỏng 63.000 đồng, DM-05 tiền mặt 16.000 đồng. Theo số liệu trong bảng bên dưới, tổng trước ưu đãi là 148.000 đồng, giảm giá 7.000 đồng và doanh thu thuần 141.000 đồng; tiền mặt 56.000 đồng, chuyển khoản mô phỏng 85.000 đồng, két cuối ca 556.000 đồng gồm 500.000 đồng đầu ca. Các số liệu Community là kết quả được tài liệu cũ báo cáo, chưa chạy lại trong lần bổ sung này. Chuyển khoản là mô phỏng thủ công, không xác nhận giao dịch ngân hàng.
+
+**Còn thiếu để nghiệm thu đầy đủ:** ảnh diễn tập trên đúng database Community và SKU dự án, bằng chứng bảng giá sinh viên, thanh toán chuyển khoản mô phỏng, đối chiếu phiếu xuất kho và kết quả chạy lại `kan156-vnd-demo-smoke.py` kèm exit code và assertion. Không suy diễn các bước này từ ảnh Education.
+
 **Người phụ trách:** Tạ Huy Thiên Văn (TV3).  
 **Ngày diễn tập & xác minh:** `02/12/2026`.  
 **Trạng thái:** **Đã soạn kịch bản demo 6 bước (10 phút) và chạy diễn tập end-to-end thành công 100% trên Odoo Community 20.0 (Phiên `UTH Canteen - Main Counter/00033`, tổng `141,000 VND`) — Chờ TV5 (`@AnhPhu2306`) review**.

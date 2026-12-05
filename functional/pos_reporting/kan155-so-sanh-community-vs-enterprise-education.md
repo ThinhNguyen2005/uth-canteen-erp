@@ -1,5 +1,16 @@
 # KAN-155 (ERP-33) — So sánh Odoo Community 20.0 và Odoo Enterprise Education (Có bằng chứng thực nghiệm)
 
+> **Cập nhật ngày 05/12/2026:** Đã thử trực tiếp Odoo Education Online và đính kèm ảnh tại [KAN-155](https://nguyenthinhk52005.atlassian.net/browse/KAN-155). Các nhận định bên dưới là kết quả và tài liệu lịch sử; những khẳng định tuyệt đối cần được đối chiếu lại trước khi nghiệm thu. Chưa xác định chính xác phiên bản Education để so sánh cùng phiên bản với Community 20.0.
+
+### Thực nghiệm Education ngày 05/12/2026
+
+| Phạm vi | Thao tác và kết quả quan sát | Giới hạn |
+| --- | --- | --- |
+| Purchase và Inventory | Tạo nhà cung cấp giả lập, xác nhận RFQ thành đơn `P00001` cho 1 Flour; phiếu `WH/IN/00001` liên kết đơn chuyển Sẵn sàng → Hoàn tất, số lượng nhận 1. | Chưa kiểm tra nhận thiếu hoặc số tồn trước và sau. |
+| POS | Mở ca với tiền đầu ca 0, chọn 1 sản phẩm mẫu giá 3 đồng, ghi nhận thanh toán tiền mặt và đóng ca; đối soát 1 đơn, tiền mặt 3 đồng, chênh lệch 0. | Dữ liệu mẫu tiệm bánh, chưa chứng minh bảng giá sinh viên, chuyển khoản, hay trừ tồn POS. |
+
+Các ảnh gốc nằm trong Jira vì ảnh hiển thị thông tin tài khoản của môi trường giáo dục. Kết quả này xác nhận các thao tác nêu trên, không chứng minh tính tương đương giữa hai edition hoặc điều kiện sử dụng thương mại.
+
 **Người phụ trách:** Tạ Huy Thiên Văn (TV3).  
 **Ngày cập nhật:** `02/12/2026`.  
 **Trạng thái:** **Đã cập nhật đầy đủ bằng chứng thực nghiệm VND trên Odoo Community 20.0 (`KAN-146`–`KAN-154`) và chốt khuyến nghị kiến trúc MVP — Chờ TV1 review**.
@@ -12,7 +23,7 @@
 2. **Nguồn tham khảo chính thức cho Enterprise Education:**
    - [Odoo Editions Comparison](https://www.odoo.com/page/editions): Community mã nguồn mở (LGPL-3, tự host miễn phí); Enterprise thương mại theo giấy phép.
    - [Odoo Education Program](https://www.odoo.com/education/odoo-online): cấp database Enterprise trực tuyến miễn phí có thời hạn phục vụ giảng dạy/đồ án, **không cấp phép vận hành thương mại/production lâu dài**.
-   - **Giới hạn ghi nhận rõ:** Nhóm chưa triển khai database đối chứng song song trên Odoo Enterprise Online nên mọi đánh giá cột Enterprise dựa trên tài liệu chính thức của Odoo, không bịa đặt kết quả chạy thực tế trên Enterprise.
+   - Bảng cũ bên dưới chủ yếu dựa trên tài liệu; kết quả thực nghiệm mới chỉ gồm các bước trong bảng cập nhật ngày 05/12 ở trên.
 
 ## 2. Bảng so sánh chi tiết có bằng chứng
 
