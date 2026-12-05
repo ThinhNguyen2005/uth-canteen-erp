@@ -2,6 +2,8 @@
 
 > **Cập nhật ngày 05/12/2026:** Đã thử trực tiếp Odoo Education Online và đính kèm ảnh tại [KAN-155](https://nguyenthinhk52005.atlassian.net/browse/KAN-155). Các nhận định bên dưới là kết quả và tài liệu lịch sử; những khẳng định tuyệt đối cần được đối chiếu lại trước khi nghiệm thu. Chưa xác định chính xác phiên bản Education để so sánh cùng phiên bản với Community 20.0.
 
+**Tái kiểm Community ngày 05/12/2026:** `kan155-community-evidence-check.py` chạy thành công, exit code 0: 4 module, 8 ca đóng, 44 đơn hoàn tất, 2 phiếu xuất hoàn tất. `kan152-vnd-pricelist-regression.py` cũng exit code 0. Các kiểm tra này có phạm vi theo assertion của từng script, không xác nhận mọi nhận định tuyệt đối trong bảng lịch sử.
+
 ### Thực nghiệm Education ngày 05/12/2026
 
 | Phạm vi | Thao tác và kết quả quan sát | Giới hạn |

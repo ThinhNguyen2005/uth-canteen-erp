@@ -2,13 +2,13 @@
 
 > **Bổ sung ngày 05/12/2026:** Ảnh trực tiếp và báo cáo ca được đính kèm [KAN-156](https://nguyenthinhk52005.atlassian.net/browse/KAN-156). Trên Odoo Education Online với dữ liệu mẫu tiệm bánh: mở ca 0 đồng, chọn 1 Wholemeal loaf giá 3 đồng, thanh toán tiền mặt, đối soát 1 đơn 3 đồng và chênh lệch 0 đồng, sau đó đóng ca. Đây là môi trường Education, không thay thế bằng chứng giao diện cho phiên Community `Main Counter/00033` bên dưới.
 
-**Đối chiếu yêu cầu review #60:** DM-04 ghi nhận chuyển khoản mô phỏng 63.000 đồng, DM-05 tiền mặt 16.000 đồng. Theo số liệu trong bảng bên dưới, tổng trước ưu đãi là 148.000 đồng, giảm giá 7.000 đồng và doanh thu thuần 141.000 đồng; tiền mặt 56.000 đồng, chuyển khoản mô phỏng 85.000 đồng, két cuối ca 556.000 đồng gồm 500.000 đồng đầu ca. Các số liệu Community là kết quả được tài liệu cũ báo cáo, chưa chạy lại trong lần bổ sung này. Chuyển khoản là mô phỏng thủ công, không xác nhận giao dịch ngân hàng.
+**Đối chiếu yêu cầu review #60:** DM-04 ghi nhận chuyển khoản mô phỏng 63.000 đồng, DM-05 tiền mặt 16.000 đồng. Theo số liệu trong bảng bên dưới, tổng trước ưu đãi là 148.000 đồng, giảm giá 7.000 đồng và doanh thu thuần 141.000 đồng; tiền mặt 56.000 đồng, chuyển khoản mô phỏng 85.000 đồng, két cuối ca 556.000 đồng; tài liệu cũ ghi 500.000 đồng đầu ca. Ngày 05/12/2026 đã đối chiếu lại database Community: bốn đơn và báo cáo khớp 141.000 đồng; smoke `kan156-vnd-demo-smoke.py` exit code 0. Sổ tiền mặt bắt đầu 335.000 đồng, có dòng điều chỉnh 165.000 đồng và thu POS 56.000 đồng, kết thúc 556.000 đồng; chưa có bằng chứng giải thích dòng điều chỉnh nên không xác nhận kết luận đầu ca 500.000 đồng hay không chênh lệch từ dữ liệu này. Chuyển khoản là mô phỏng thủ công, không xác nhận giao dịch ngân hàng.
 
-**Còn thiếu để nghiệm thu đầy đủ:** ảnh diễn tập trên đúng database Community và SKU dự án, bằng chứng bảng giá sinh viên, thanh toán chuyển khoản mô phỏng, đối chiếu phiếu xuất kho và kết quả chạy lại `kan156-vnd-demo-smoke.py` kèm exit code và assertion. Không suy diễn các bước này từ ảnh Education.
+**Kiểm chứng lại Community 05/12/2026:** `kan156-vnd-demo-smoke.py` exit code 0; xác nhận phiên 35 đóng, bốn đơn 134–137 tổng 141.000 đồng, báo cáo POS khớp và phiếu `UTHWH/POS/00002` hoàn tất với 2 sản phẩm. `kan152-vnd-pricelist-regression.py` exit code 0. Đối chiếu thanh toán: tiền mặt 50.000 − 10.000 + 16.000 = 56.000 đồng; chuyển khoản mô phỏng 22.000 + 63.000 = 85.000 đồng. Sổ tiền mặt 335.000 + điều chỉnh 165.000 + thu POS 56.000 = 556.000 đồng; nguồn điều chỉnh cần được xác minh. Ảnh thực tế trên database Community vẫn chưa có; kết quả kiểm tra là ORM và SQL, không phải ảnh diễn tập giao diện.
 
 **Người phụ trách:** Tạ Huy Thiên Văn (TV3).  
 **Ngày diễn tập & xác minh:** `02/12/2026`.  
-**Trạng thái:** **Đã soạn kịch bản demo 6 bước (10 phút) và chạy diễn tập end-to-end thành công 100% trên Odoo Community 20.0 (Phiên `UTH Canteen - Main Counter/00033`, tổng `141,000 VND`) — Chờ TV5 (`@AnhPhu2306`) review**.
+**Trạng thái:** **Đã tái kiểm phiên Community `UTH Canteen - Main Counter/00033` và smoke; cần làm rõ dòng điều chỉnh tiền mặt 165.000 VND và bổ sung ảnh giao diện Community — Chờ TV5 review**.
 
 ## 1. Chuẩn bị trước buổi demo (Checklist 3 phút)
 
@@ -27,17 +27,17 @@
 
 | Bước | Thời lượng | Thao tác trình diễn trực tiếp | Kết quả diễn tập thực tế (Phiên `UTH Canteen - Main Counter/00033`, ID `35`) | Trạng thái |
 | :---: | :---: | --- | --- | :---: |
-| **DM-01** | 1 phút | Đăng nhập Thu ngân `pos_cashier_test_uth`, chọn quầy `UTH Canteen - Main Counter`, nhập tiền đầu ca `500.000 VND`, mở phiên. | Phiên `UTH Canteen - Main Counter/00033` chuyển `opening_control` -> `opened`, ghi nhận đầu ca `500.000 VND`. | **PASS** |
+| **DM-01** | 1 phút | Đăng nhập Thu ngân `pos_cashier_test_uth`, chọn quầy `UTH Canteen - Main Counter`, nhập tiền đầu ca `500.000 VND`, mở phiên. | Tài liệu cũ ghi mở ca 500.000 VND; dữ liệu sổ hiện tại ghi đầu kỳ 335.000 VND và điều chỉnh 165.000 VND, cần làm rõ nguồn điều chỉnh. | **CẦN XÁC MINH** |
 | **DM-02** | 1.5 phút | **Bán tiền mặt có trả tiền thừa:** Chọn `1 x UTH-RICE-02` (Cơm tấm sườn bì chả `40.000 VND`), nhập khách đưa `50.000 VND`, kiểm tra tiền thừa `10.000 VND` & hoàn tất. | Order ID `134` (`done`), tổng `40.000 VND`, nhận `50.000`, trả thừa `10.000 VND`. | **PASS** |
 | **DM-03** | 1.5 phút | **Bán chuyển khoản mô phỏng:** Chọn `1 x UTH-DRINK-02` (Trà đào cam sả `22.000 VND`), chọn `Chuyển khoản mô phỏng`, thu ngân xác nhận thủ công. | Order ID `135` (`done`), tổng `22.000 VND`, ghi nhận đúng phương thức `bank` mô phỏng, không cộng vào két tiền mặt. | **PASS** |
 | **DM-04** | 2 phút | **Áp dụng bảng giá ưu đãi sinh viên 10%:** Đổi bảng giá sang `Ưu đãi sinh viên UTH 10% (VND)`, chọn `2 x UTH-RICE-01` (Cơm gà xối mỡ `35.000` -> `31.500 VND/phần`), thanh toán chuyển khoản mô phỏng. | Order ID `136` (`done`), tổng **`63.000 VND`** (tiết kiệm `7.000 VND`), `list_price` gốc vẫn giữ `35.000 VND`. | **PASS** |
 | **DM-05** | 2 phút | **Bán hàng quản lý tồn kho & kiểm tra trừ kho tự động:** Chọn `2 x UTH-DRINK-04` (Aquafina 500ml `8.000 VND`), thanh toán tiền mặt `16.000 VND`, mở phiếu xuất kho POS kiểm tra tồn. | Order ID `137` (`done`, `16.000 VND`), sinh phiếu xuất kho **`UTHWH/POS/00002`** (`done`), tồn `UTH-DRINK-04` tại `UTHWH/Stock` giảm từ **`47` -> `45`** (`-2`). | **PASS** |
-| **DM-06** | 2 phút | **Đóng phiên, kiểm đếm két & đối chiếu báo cáo `report.pos.order`:** Đếm tiền mặt cuối ca `556.000 VND` (`500.000 + 40.000 + 16.000`), đối chiếu CK mô phỏng `85.000 VND` (`22.000 + 63.000`), mở Pivot báo cáo doanh thu. | Phiên `UTH Canteen - Main Counter/00033` đóng `closed`, chênh lệch két `0`; `report.pos.order` hiển thị đúng `4` đơn = **`141,000 VND`** (`56.000` TM + `85.000` CK), khớp 100%. | **PASS** |
+| **DM-06** | 2 phút | **Đóng phiên, kiểm đếm két & đối chiếu báo cáo `report.pos.order`:** Đếm tiền mặt cuối ca `556.000 VND` (`500.000 + 40.000 + 16.000`), đối chiếu CK mô phỏng `85.000 VND` (`22.000 + 63.000`), mở Pivot báo cáo doanh thu. | Phiên `closed`, báo cáo khớp 4 đơn = `141.000 VND` (`56.000` TM + `85.000` CK); sổ có điều chỉnh 165.000 VND chưa rõ nguyên nhân, chưa xác nhận chênh lệch ca. | **CẦN XÁC MINH** |
 
 ## 3. Xử lý sự cố nhanh trong lúc demo (Fallback Plan)
 
 - Nếu mất kết nối mạng ngoài: toàn bộ hệ thống chạy cục bộ trên `127.0.0.1:8069` + PostgreSQL local nên không phụ thuộc Internet.
-- Nếu cần xác minh nhanh trạng thái dữ liệu trước khi thuyết trình: chạy script read-only `functional/pos_reporting/kan156-vnd-demo-smoke.py` để xác nhận toàn bộ quầy, bảng giá, tồn kho và phiên diễn tập `UTH Canteen - Main Counter/00033` ở trạng thái `PASS`.
+- Nếu cần xác minh nhanh trạng thái dữ liệu trước khi thuyết trình: chạy script read-only `functional/pos_reporting/kan156-vnd-demo-smoke.py` để kiểm tra trạng thái phiên, tổng đơn, phiếu xuất và báo cáo của phiên diễn tập `UTH Canteen - Main Counter/00033` ở trạng thái `PASS`.
 
 ## 4. Phiếu chờ TV5 review
 
