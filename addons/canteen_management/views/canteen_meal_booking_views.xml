@@ -21,11 +21,12 @@
             <form>
                 <header>
                     <button name="action_confirm_booking" type="object" string="Confirm" groups="canteen_management.group_canteen_manager" invisible="state != 'draft'"/>
-                    <button name="action_cancel_booking" type="object" string="Cancel" groups="canteen_management.group_canteen_manager" invisible="state not in ['draft', 'confirmed']"/>
+                    <button name="action_cancel_booking" type="object" string="Cancel" groups="canteen_management.group_canteen_user,canteen_management.group_canteen_manager" invisible="not can_cancel_booking"/>
                     <button name="action_mark_booking_served" type="object" string="Serve" groups="canteen_management.group_canteen_cashier,canteen_management.group_canteen_manager" invisible="state != 'confirmed'"/>
                     <field name="state" widget="statusbar" readonly="1"/>
                 </header>
                 <sheet>
+                    <field name="can_cancel_booking" invisible="1"/>
                     <group>
                         <field name="booking_ref"/>
                         <field name="partner_id" readonly="state != 'draft' and id"/>

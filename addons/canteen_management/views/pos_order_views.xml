@@ -1,4 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- Placeholder / Scaffold for TV5 POS Order Views (fulfillment_type, service_state) -->
+    <record id="view_canteen_pos_order_form" model="ir.ui.view">
+        <field name="name">canteen.pos.order.form</field>
+        <field name="model">pos.order</field>
+        <field name="inherit_id" ref="point_of_sale.view_pos_pos_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='order_operational_details']" position="inside">
+                <field name="fulfillment_type" readonly="1"/>
+                <field name="service_state" readonly="1"/>
+            </xpath>
+        </field>
+    </record>
+    <record id="view_canteen_pos_order_list" model="ir.ui.view">
+        <field name="name">canteen.pos.order.list</field>
+        <field name="model">pos.order</field>
+        <field name="inherit_id" ref="point_of_sale.view_pos_order_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='state']" position="after">
+                <field name="fulfillment_type" optional="show"/>
+                <field name="service_state" widget="badge" optional="show"/>
+            </xpath>
+        </field>
+    </record>
 </odoo>

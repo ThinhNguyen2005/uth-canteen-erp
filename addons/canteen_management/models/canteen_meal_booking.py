@@ -99,6 +99,10 @@ class CanteenMealBooking(models.Model):
         string="Ghi chú suất ăn",
         size=255,
     )
+    can_cancel_booking = fields.Boolean(
+        string="Có thể hủy phiếu",
+        compute="_compute_can_cancel_booking",
+    )
 
     _check_quantity_limit = models.Constraint(
         "CHECK(quantity >= 1 AND quantity <= 3)",
@@ -499,6 +503,37 @@ class CanteenMealBooking(models.Model):
         return self.env.su or self.env.user.has_group(
             "canteen_management.group_canteen_cashier"
         )
+
+    @api.depends("state", "partner_id", "slot_id", "slot_id.state", "slot_id.start_at")
+    def _compute_can_cancel_booking(self):
+        now = fields.Datetime.now()
+        is_manager = self._is_manager()
+        is_user = self.env.user.has_group("canteen_management.group_canteen_user")
+        user_partner = self.env.user.partner_id
+        for booking in self:
+            if not booking._origin.id:
+                booking.can_cancel_booking = False
+            elif is_manager:
+                booking.can_cancel_booking = booking.state in ("draft", "confirmed")
+            elif (
+                is_user
+                and booking.state == "confirmed"
+                and booking.partner_id == user_partner
+            ):
+                slot = booking.slot_id.sudo()
+                deadline = (
+                    slot.start_at - timedelta(minutes=self.CANCEL_DEADLINE_MINUTES)
+                    if slot and slot.start_at
+                    else False
+                )
+                booking.can_cancel_booking = bool(
+                    slot
+                    and slot.state != "closed"
+                    and deadline
+                    and now <= deadline
+                )
+            else:
+                booking.can_cancel_booking = False
 
     def _check_cancel_permission(self, booking):
         if self._is_manager():
