@@ -132,7 +132,7 @@ Quy trình vận hành khép kín xuyên suốt 5 mắt xích nghiệp vụ:
 1. **Mua hàng (TV2):** Tạo RFQ cho Nhà cung cấp `partner_supplier_an_sang` ➔ Phê duyệt đơn mua `PO/2026/0001` (3 nguyên vật liệu).
 2. **Nhập kho (TV2):** Odoo tự động sinh phiếu điều chuyển `WH/IN/0001` ➔ Kiểm đếm & Xác nhận nhập kho ➔ Tồn kho khả dụng tăng tương ứng.
 3. **Bán lẻ POS (TV3):** Thu ngân mở phiên bán hàng POS ➔ Gọi món tại bàn `table_a01` hoặc đơn mang về `takeaway`.
-4. **Backend Đặt suất & Điều phối Bếp (TV4):** Thiết kế mô hình `canteen.meal.slot`, `canteen.meal.booking`, `canteen_catalog.py`, `canteen_pos_order.py` & luồng trạng thái `received` ➔ `preparing` ➔ `ready` ➔ `completed` chống overbooking.
+4. **Backend Đặt suất & Điều phối Bếp (TV4):** Thiết kế mô hình `canteen.meal.slot`, `canteen.meal.booking` (vòng đời đặt suất `draft` ➔ `confirmed` ➔ `served` / `cancelled` kèm khóa dòng chống overbooking), `canteen_catalog.py`, `canteen_pos_order.py` (vòng đời đơn QR/KDS `received` ➔ `preparing` ➔ `ready` ➔ `completed` / `cancelled`).
 5. **Giao diện UI, QR Ordering & KDS (TV5 & Tích hợp `KAN-191`):** Giao diện Backend XML, ma trận phân quyền `security/ir.access.csv`, Web QR Portal (`/canteen/qr/<token>`) & Màn hình Bếp KDS (`/canteen/kitchen`, `/canteen/kitchen/stock`).
 
 ---
@@ -280,7 +280,7 @@ Dự án tuân thủ nghiêm ngặt quy trình 4 bước khép kín trước m�
 ## 🏁 14. Tổng Kết Bàn Giao Kỹ Thuật
 
 * **Tiến độ mã nguồn & tích hợp (`main` `8ef78ab`):** Hoàn tất hợp nhất **62 PR** (TV1–TV5 & `KAN-191`), bao gồm POS, Kho, Đặt suất ăn, Web QR Portal & KDS.
-* **Chất lượng kỹ thuật:** **29/29** Integration Suite + **18/18** Release MVP Suite + **15/15** Handover Suite + **19/19** Odoo Unit Tests PASS 100%, đã kiểm chứng khôi phục sạch sang `uth_canteen_accept` (`HTTP 200`).
+* **Chất lượng kỹ thuật:** **29/29** Integration Suite + **18/18** Release MVP Suite + **15/15** Handover Suite + **2/2** `test_db_archive.py` + **16/16** Odoo Unit Tests (`/canteen_management`, `0` lỗi) PASS 100%, đã kiểm chứng khôi phục sạch sang DB sạch (`HTTP 200`).
 * **Hạng mục cần hoàn tất trước bảo vệ:** Bổ sung ảnh thử nghiệm trên **Odoo Education Online** (`KAN-155`), hoàn tất **Human UAT & Video Demo** (`KAN-179`/`KAN-180`).
 
 <div class="highlight">

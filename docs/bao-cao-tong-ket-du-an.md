@@ -210,12 +210,12 @@ addons/canteen_management/
 
 Module khai báo 4 nhóm quyền phân cấp trong [canteen_security.xml](../addons/canteen_management/security/canteen_security.xml) (`group_canteen_user` → `group_canteen_kitchen` & `group_canteen_cashier` → `group_canteen_manager`) và 7 quy tắc truy cập kèm domain trong [ir.access.csv](../addons/canteen_management/security/ir.access.csv):
 
-| Nhóm quyền | `canteen.meal.slot` | `canteen.meal.booking` | KDS (`/canteen/kitchen`) | In QR & Cấu hình món |
+| Nhóm quyền | `canteen.meal.slot` | `canteen.meal.booking` | KDS (`/canteen/kitchen`) | Hồ sơ SV (`res.partner`) & In QR |
 | :--- | :--- | :--- | :--- | :--- |
-| `group_canteen_user` (Khách / SV) | Đọc (`r`) ca `active` & `open` | Tạo/Đọc/Sửa (`cru`) **chỉ phiếu của mình** | Không có quyền (403) | Không có quyền |
-| `group_canteen_kitchen` (Bếp) | Đọc (`r`) ca `active` & `open/full` | Theo quyền kế thừa `user` | Xem queue, nhận & báo nấu xong, báo hết món | Không có quyền |
-| `group_canteen_cashier` (Thu ngân) | Đọc (`r`) ca `active` & `open/full` | Đọc (`r`) phiếu `confirmed/served` thuộc ca `active` & `open/full` + `Serve` | Xem queue, xác nhận **Đã giao món** | Không có quyền |
-| `group_canteen_manager` (Quản lý) | Tạo/Đọc/Sửa (`cru`) tất cả ca | Tạo/Đọc/Sửa (`cru`) tất cả phiếu | Kế thừa toàn bộ quyền Bếp & Thu ngân | Toàn quyền in QR & cấu hình món |
+| `group_canteen_user` (Khách / SV) | Đọc (`r`) ca `active` & `open/full/closed` (chỉ đặt được ca `open`) | Tạo/Đọc/Sửa (`cru`) + nút tự hủy **chỉ phiếu của mình** (trước hạn 30 phút) | Không có quyền (403) | Không xem/sửa trường SV; không in QR |
+| `group_canteen_kitchen` (Bếp) | Đọc (`r`) ca `active` & `open/full` | Theo quyền kế thừa `user` | Xem queue, nhận & báo nấu xong, báo hết món | Không xem/sửa trường SV; không in QR |
+| `group_canteen_cashier` (Thu ngân) | Đọc (`r`) ca `active` & `open/full` | Đọc (`r`) phiếu `confirmed/served` thuộc ca `active` & `open/full` + `Serve` | Xem queue, xác nhận **Đã giao món** | Đọc (`readonly`) thông tin SV; không sửa/tạo trường SV |
+| `group_canteen_manager` (Quản lý) | Tạo/Đọc/Sửa (`cru`) tất cả ca | Tạo/Đọc/Sửa (`cru`) tất cả phiếu | Kế thừa toàn bộ quyền Bếp & Thu ngân | Toàn quyền đọc/ghi hồ sơ SV, in QR & cấu hình món |
 
 ---
 
@@ -226,8 +226,8 @@ Module khai báo 4 nhóm quyền phân cấp trong [canteen_security.xml](../add
 | Tầng kiểm thử | Công cụ / Tệp nguồn | Kết quả ghi nhận | Phạm vi & Ghi chú trung thực |
 | :--- | :--- | :---: | :--- |
 | **1. Kiểm thử tích hợp & hợp đồng dữ liệu** | [test_integration_suite.py](../scripts/test_integration_suite.py) | **29 / 29 PASS** (exit `0`) | Kiểm tra manifest, ACL, CSV TV2, 13 món & 8 bàn AABB trong XML, giả lập IDOR, Price Tampering, concurrency lock. |
-| **2. Kiểm thử tự động trong Odoo 20** | [tests/](../addons/canteen_management/tests/test_booking_contract.py) | **19 / 19 PASS** (`0 failed`, exit `0`) | Chạy trực tiếp trên `uth_canteen_demo` (`--with-demo`): bao phủ vòng đời booking/slot, rollback nguyên tử, bất biến trường terminal, phân quyền `TestBookingRoleScope`. |
-| **3. Kiểm toán phát hành & bàn giao** | [verify_release_mvp.py](../scripts/verify_release_mvp.py), [verify_handover_suite.py](../scripts/verify_handover_suite.py) | **18 / 18 PASS** và **15 / 15 PASS** | Chạy với `CANTEEN_RELEASE_ARCHIVE=.\backups\KAN-191-demo-backup.zip` (`SHA-256: 6eb124b9ec85253d4848089f002e416e44ed930f885c8aa4910ce54562d6f67e`). |
+| **2. Kiểm thử tự động trong Odoo 20** | [tests/](../addons/canteen_management/tests/test_booking_contract.py) | **16 / 16 PASS** (`0 failed`, exit `0`) | Chạy `--test-tags /canteen_management` trên `uth_canteen_demo`: `7` `TestBookingContract` + `4` `TestMealSlotContract` + `5` `TestBookingRoleScope` (`18` post-tests khi tính thêm 2 suite JS gốc `web`). |
+| **3. Kiểm toán phát hành & bàn giao** | [verify_release_mvp.py](../scripts/verify_release_mvp.py), [verify_handover_suite.py](../scripts/verify_handover_suite.py), [test_db_archive.py](../scripts/test_db_archive.py) | **18 / 18**, **15 / 15**, **2 / 2 PASS** | Chạy với `CANTEEN_RELEASE_ARCHIVE=.\backups\KAN-191-demo-backup.zip` (`SHA-256: 6eb124b9ec85253d4848089f002e416e44ed930f885c8aa4910ce54562d6f67e`). |
 | **4. Kiểm thử khôi phục sạch (Clean Restore)** | [restore_db.ps1](../scripts/restore_db.ps1), [db_archive.py](../scripts/db_archive.py) | **PASS** (`exit 0`, `HTTP 200`) | Phục hồi thật từ `KAN-191-demo-backup.zip` sang DB mới `uth_canteen_accept` (`3` ca ăn, `5` phiếu mẫu, giao diện login Odoo hoạt động bình thường). |
 | **5. Kiểm thử E2E trên trình duyệt (3 vai trò)** | Odoo Web `http://localhost:8069` (`uth_canteen_demo`) | **PASS 100%** | Kiểm chứng thực tế `admin` (tab sinh viên `res.partner`, cột `pos.order`, mở phiên POS, QR PNG, gửi đơn QR, KDS 3 cột, báo hết món), `cashier@uth.edu.vn` (thấy đơn booking & KDS) và `kitchen@uth.edu.vn` (Meal Slots, KDS, báo hết món). |
 | **6. Đối soát nghiệp vụ TV2 & TV3** | `functional/purchase_inventory/`, `functional/pos_reporting/` | **PASS 100%** (theo báo cáo thành viên) | TV2: 8 PO = `12,250,000 VND`, backorder, reordering. TV3: 4 phiên / 36 đơn = `1,387,000 VND`, trừ tồn `UTH-DRINK-04` (`-3`), đối chiếu 0 sai lệch. |

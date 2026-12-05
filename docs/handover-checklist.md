@@ -92,12 +92,15 @@
 
 ### 3.4. Giao Diện UI, Phân Quyền Bảo Mật & Kiểm Thử (UI, Security & QA — TV5)
 - [x] Đã nạp danh mục 13 món ăn thành phẩm, 3 tầng / 8 bàn vật lý, 3 ca ăn, 5 phiếu mẫu và dữ liệu mua hàng demo chuẩn Odoo 20 (`demo/canteen_demo_data.xml`, `demo/canteen_purchase_demo.xml`).
-- [x] Đã kích hoạt phân quyền Odoo 20 (`security/canteen_security.xml`, 7 rule trong `security/ir.access.csv`), kiểm định `19/19` unit test trên DB `uth_canteen_demo` (`0 failed, 0 error(s)`) và `29/29` kịch bản tích hợp (`scripts/test_integration_suite.py`).
-- [x] Đã hoàn tất bộ giao diện Views/Menus (`canteen_meal_slot_views.xml`, `canteen_meal_booking_views.xml`, `canteen_menus.xml`, `canteen_public.xml`, `pos_order_views.xml`, `res_partner_views.xml`), Web QR Portal + KDS (`/canteen/kitchen`) và chạy kiểm chứng thực tế trên trình duyệt (`05/12/2026`). *(Lưu ý: Human UAT & Video Demo thực tế đang chờ TV5 thực hiện ở `KAN-179`/`KAN-180`.)*
+- [x] Đã kích hoạt phân quyền Odoo 20 (`security/canteen_security.xml`, 7 rule trong `security/ir.access.csv` mở quyền đọc ca `open`/`full`/`closed` cho khách, giới hạn đọc/ghi hồ sơ sinh viên `res.partner` theo vai trò), kiểm định **16/16** unit test addon `canteen_management` trên DB `uth_canteen_demo` (`0 failed, 0 error(s)` trên `18` post-tests gồm 2 kiểm tra gốc `web`) và **29/29** kịch bản tích hợp (`scripts/test_integration_suite.py`).
+- [x] Đã hoàn tất bộ giao diện Views/Menus (`canteen_meal_slot_views.xml`, `canteen_meal_booking_views.xml` kèm nút tự hủy `Cancel` cho chủ phiếu đủ điều kiện, `canteen_menus.xml`, `canteen_public.xml`, `pos_order_views.xml`, `res_partner_views.xml`), Web QR Portal + KDS (`/canteen/kitchen`) và chạy kiểm chứng thực tế trên trình duyệt (`05/12/2026`).
+- [ ] **KAN-179:** Thực hiện Human UAT trực tiếp, ghi `Actual`, `PASS/FAIL`, ảnh chụp, defect và ký nghiệm thu tại [hồ sơ UAT](uat/acceptance-signoff.md).
+- [ ] **KAN-180:** Hoàn tất video demo E2E thực tế và thu thập phản hồi tại [hồ sơ demo](demo/recording-and-feedback.md).
+- [ ] **KAN-122:** Đối soát Acceptance Criteria, trạng thái và bằng chứng của toàn bộ 12 task con trên Jira trước khi chốt `Done`.
 
 ### 3.5. DevOps, Tích Hợp & Đóng Gói Hệ Thống (DevOps & Integration — TV1)
 - [x] Toàn bộ 12 nhiệm vụ Jira của TV1 ([KAN-123](https://nguyenthinhk52005.atlassian.net/browse/KAN-123) đến [KAN-134](https://nguyenthinhk52005.atlassian.net/browse/KAN-134)) hoàn thành trên Jira.
-- [x] Xây dựng và nâng cấp bộ script sao lưu/phục hồi CSDL (`scripts/db_archive.py`, `.ps1`, `.sh`, bao gồm vá tương thích `pg_dump` v19 → `postgres:16`).
+- [x] Xây dựng và nâng cấp bộ script sao lưu/phục hồi CSDL (`scripts/db_archive.py`, `.ps1`, `.sh`, lọc an toàn header `pg_dump` v19 → `postgres:16` không chạm dữ liệu `COPY`, kèm `scripts/test_db_archive.py` **2/2 PASS**).
 - [x] Đã xuất và kiểm chứng phục hồi sạch gói sao lưu thật `backups/KAN-191-demo-backup.zip` (SHA-256: `6eb124b9ec85253d4848089f002e416e44ed930f885c8aa4910ce54562d6f67e`) vào `uth_canteen_accept` (`HTTP 200`).
 - [x] Đạt **100% PASS** cả 3 suite kiểm toán (`29/29`, `18/18`, `15/15`) khi đặt `CANTEEN_RELEASE_ARCHIVE` tới gói `KAN-191-demo-backup.zip`.
 
