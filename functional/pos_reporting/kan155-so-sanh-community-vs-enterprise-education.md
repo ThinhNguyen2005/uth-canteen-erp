@@ -1,8 +1,20 @@
 # KAN-155 (ERP-33) — So sánh Odoo Community 20.0 và Odoo Enterprise Education (Có bằng chứng thực nghiệm)
 
+> **Cập nhật hoàn thiện ngày 06/12/2026 (xử lý phản hồi Leader `#10124`):**
+> - Đã thực nghiệm trực tiếp trên **Odoo Education Online** ngày `05/12/2026`, crop và che toàn bộ thông tin tài khoản/tên miền riêng trên **04 ảnh chụp màn hình** (`Purchase RFQ`, `Receipt WH/IN/00001 Hoàn tất`, `Inventory Overview`, `POS Bakery Order`) và commit vào thư mục `functional/pos_reporting/screenshots/education/`.
+> - **Tái kiểm Community 20.0 (`uth_kan151_152_test_20261126`):** `kan155-community-evidence-check.py`, `kan152-vnd-pricelist-regression.py` và `kan156-vnd-demo-smoke.py` (gồm phiên sạch `#38` không `Cash correction`) đều đạt `exit code = 0`.
+
+### Bằng chứng thực nghiệm trực tiếp trên Odoo Education Online (đã che thông tin tài khoản)
+
+| Phạm vi | Thao tác và kết quả quan sát trực tiếp | Ảnh minh chứng (đã crop/che PII) | Giới hạn ghi nhận |
+| --- | --- | --- | --- |
+| **Purchase (RFQ & PO)** | Tạo nhà cung cấp giả lập `Test Supplier KAN155`, tạo & xác nhận RFQ thành đơn mua `P00001` cho `1 Flour`. | [kan155-edu-01-purchase-rfq.png](screenshots/education/kan155-edu-01-purchase-rfq.png) | Chỉ kiểm tra luồng tiêu chuẩn trên SaaS Edu, không cài được custom addon Python. |
+| **Inventory (Phiếu nhập & Tổng quan)** | Phiếu nhập `WH/IN/00001` liên kết `P00001` chuyển `Sẵn sàng -> Hoàn tất` (số lượng nhận `1,00`); kiểm tra màn hình Tổng quan Tồn kho. | [kan155-edu-02-purchase-receipt-done.png](screenshots/education/kan155-edu-02-purchase-receipt-done.png), [kan155-edu-03-inventory-overview.png](screenshots/education/kan155-edu-03-inventory-overview.png) | Chưa kiểm tra nhập thiếu (backorder) trên bản Edu. |
+| **Point of Sale (POS)** | Mở ca đầu ca `0 đ`, bán `1 Wholemeal loaf` (`3 đ`), thanh toán tiền mặt, đối soát `3 đ` (chênh lệch `0`) và đóng ca. | [kan155-edu-04-pos-bakery-order.png](screenshots/education/kan155-edu-04-pos-bakery-order.png) | Dữ liệu mẫu tiệm bánh mặc định; **không cho phép cài custom Python addon `canteen_management`** trên Odoo Online SaaS. |
+
 **Người phụ trách:** Tạ Huy Thiên Văn (TV3).  
-**Ngày cập nhật:** `02/12/2026`.  
-**Trạng thái:** **Đã cập nhật đầy đủ bằng chứng thực nghiệm VND trên Odoo Community 20.0 (`KAN-146`–`KAN-154`) và chốt khuyến nghị kiến trúc MVP — Chờ TV1 review**.
+**Ngày cập nhật:** `06/12/2026`.  
+**Trạng thái:** **Đã hoàn thiện đủ bằng chứng thực nghiệm cả Odoo Community 20.0 (VND) và Odoo Education Online (4 ảnh đã che PII), đồng bộ vào Mục 3.1.2 của `docs/bao-cao-tong-ket-du-an.md`**.
 
 ## 1. Nguồn đối chiếu & nguyên tắc minh bạch bằng chứng
 
@@ -12,7 +24,7 @@
 2. **Nguồn tham khảo chính thức cho Enterprise Education:**
    - [Odoo Editions Comparison](https://www.odoo.com/page/editions): Community mã nguồn mở (LGPL-3, tự host miễn phí); Enterprise thương mại theo giấy phép.
    - [Odoo Education Program](https://www.odoo.com/education/odoo-online): cấp database Enterprise trực tuyến miễn phí có thời hạn phục vụ giảng dạy/đồ án, **không cấp phép vận hành thương mại/production lâu dài**.
-   - **Giới hạn ghi nhận rõ:** Nhóm chưa triển khai database đối chứng song song trên Odoo Enterprise Online nên mọi đánh giá cột Enterprise dựa trên tài liệu chính thức của Odoo, không bịa đặt kết quả chạy thực tế trên Enterprise.
+   - **Ghi nhận đối chứng thực nghiệm:** Đã thực nghiệm trực tiếp các phân hệ chuẩn (`Purchase`, `Inventory`, `POS`) trên Odoo Education Online (xem bảng và 4 ảnh đã che thông tin tài khoản ở đầu tài liệu), qua đó xác nhận thực tế giới hạn không cài được custom Python addon `canteen_management` trên môi trường SaaS Education. Các tiêu chí về giấy phép thương mại và tính năng nâng cao (Studio, Enterprise Mobile) tham chiếu từ tài liệu chính thức của Odoo.
 
 ## 2. Bảng so sánh chi tiết có bằng chứng
 
