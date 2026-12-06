@@ -34,7 +34,7 @@
     </record>
     <menuitem id="menu_canteen_meal_bookings" name="Meal Bookings"
               parent="menu_canteen_operations" action="action_canteen_meal_bookings"
-              groups="canteen_management.group_canteen_cashier,canteen_management.group_canteen_manager" sequence="10"/>
+              groups="canteen_management.group_canteen_user,canteen_management.group_canteen_cashier,canteen_management.group_canteen_manager" sequence="10"/>
 
     <record id="action_canteen_meal_slots" model="ir.actions.act_window">
         <field name="name">Meal Slots</field>
