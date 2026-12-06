@@ -95,7 +95,7 @@
 - [x] Đã kích hoạt phân quyền Odoo 20 (`security/canteen_security.xml`, 7 grant có domain trong `security/ir.access.csv`, với grant đọc ca đang active ở trạng thái `open`/`full`/`closed` cho nhóm Booking User, giới hạn đọc/ghi hồ sơ sinh viên `res.partner` theo vai trò), kiểm định **16/16** unit test addon `canteen_management` trên DB `uth_canteen_demo` (`0 failed, 0 error(s)` trên `18` post-tests gồm 2 kiểm tra gốc `web`) và **29/29** kịch bản tích hợp (`scripts/test_integration_suite.py`).
 - [x] Đã hoàn tất bộ giao diện Views/Menus (`canteen_meal_slot_views.xml`, `canteen_meal_booking_views.xml` kèm nút tự hủy `Cancel` cho chủ phiếu đủ điều kiện, `canteen_menus.xml`, `canteen_public.xml`, `pos_order_views.xml`, `res_partner_views.xml`), Web QR Portal + KDS (`/canteen/kitchen`) và chạy kiểm chứng thực tế trên trình duyệt (`05/12/2026`).
 - [ ] **KAN-179:** Thực hiện Human UAT trực tiếp, ghi `Actual`, `PASS/FAIL`, ảnh chụp, defect và ký nghiệm thu tại [hồ sơ UAT](uat/acceptance-signoff.md).
-- [ ] **KAN-180:** Hoàn tất video demo E2E thực tế và thu thập phản hồi tại [hồ sơ demo](demo/recording-and-feedback.md).
+- [ ] **KAN-180:** Video QA FINAL 2:24 đã công bố. Thu phản hồi người xem và xác nhận nhóm tại [hồ sơ demo](demo/recording-and-feedback.md).
 - [ ] **KAN-122:** Đối soát Acceptance Criteria, trạng thái và bằng chứng của toàn bộ 12 task con trên Jira trước khi chốt `Done`.
 
 PR #64 bàn giao biểu mẫu UAT, shot list và kết quả preflight. Jira cần phiên xác thực được cấp quyền trên dự án KAN để đối chiếu Acceptance Criteria và đính kèm bằng chứng cho từng ticket.
