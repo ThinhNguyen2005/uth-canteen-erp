@@ -20,7 +20,7 @@ Chuẩn bị tự động đã xác minh registry và quyền đọc qua RPC tr�
 
 Preflight được ghi riêng theo database. DB khởi tạo bằng `--with-demo` có POS UTH và phương thức thanh toán mặc định. Cấu hình sẵn là bước chuẩn bị. Phiên quay cần ghi mã PO xác nhận, Receipt hoàn tất, POS order đã thanh toán và báo cáo đối chiếu của đúng bộ giao dịch.
 
-**Preflight TV5 ngày 06/12/2026.** DB cô lập `uth_pr64_qa_d1c8fdce`, source `develop@cba2814`, Odoo 20.0-20261123, PostgreSQL 16.14. POS `UTH Canteen Demo` có 1 phương thức thanh toán được gắn và tiền tệ USD. Toàn DB seed có 5 PO xác nhận, 1 phiếu nhập hoàn tất, 12 POS order đã thanh toán. Dùng mã cấu hình và mã chứng từ để truy vết luồng trình diễn VND với TV2/TV3. TV1 xác nhận báo cáo cùng bộ chứng từ. Bản ghi có tiếng và phản hồi của buổi nghiệm thu vẫn chờ thực hiện.
+**Preflight TV5 ngày 06/12/2026.** DB cô lập `uth_pr64_qa_d1c8fdce`, source `develop@cba2814`, Odoo 20.0-20261123, PostgreSQL 16.14. POS `UTH Canteen Demo` có 1 phương thức thanh toán được gắn và tiền tệ USD. Toàn DB seed có 5 PO xác nhận, 1 phiếu nhập hoàn tất và 12 POS order đã thanh toán. Trong bản restore chính thức, toàn DB có 12 POS order Done và 5 Draft. Riêng cấu hình UTH dùng USD, có 0 order đã thanh toán. Dùng mã cấu hình và mã chứng từ để truy vết luồng trình diễn VND với TV2/TV3. TV1 xác nhận báo cáo cùng bộ chứng từ. Bản ghi có tiếng và phản hồi của buổi nghiệm thu vẫn chờ thực hiện.
 
 | Owner | Điều kiện để chạy shot | Evidence cần ghi |
 |---|---|---|

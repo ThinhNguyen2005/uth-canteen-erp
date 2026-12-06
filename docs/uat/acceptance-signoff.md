@@ -21,6 +21,14 @@ Human UAT chưa diễn ra. Không có tester, ngày chạy, kết quả nghiệp
 
 Trên `develop@cba2814`, DB riêng `uth_pr64_qa_d1c8fdce`, Odoo 20.0-20261123, PostgreSQL 16.14, fresh install và upgrade exit 0. Fresh install ghi 16 ca addon trong 18 post-tests. Upgrade ghi 16 ca, 0 lỗi. Archive unit 2/2 và Integration 29/29. Release MVP 13/18, Handover 13/15, cả hai exit 1 vì thiếu gói chính thức và checksum trong môi trường kiểm tra. Kết quả clean restore ngày 05/12 thuộc bằng chứng PR #63. TV5 sẽ đối chiếu độc lập sau khi nhận đúng gói.
 
+### Kiểm định bổ sung với gói chính thức
+
+TV5 kiểm thử tại `0bfb5944df57a9ef105e6d09becebb1e109f7728`. Gói `backup.zip` của GitHub Release `backup-file` có 33.735.862 bytes, SHA-256 `6eb124b9ec85253d4848089f002e416e44ed930f885c8aa4910ce54562d6f67e`. Verify-only và restore bằng script repo đều exit 0. DB độc lập `uth_kan122_official_7a575e19`, PostgreSQL 16.14, có 538 tệp filestore trong ZIP. Odoo login HTTP 200, addon đã cài, 3 Slot, 5 Booking và 12 POS order Done toàn DB. Release MVP 18/18. Handover 15/15 trên detached HEAD, còn 14/15 trên nhánh PR do TC-HO-15. TV1 xác nhận quy tắc tên nhánh.
+
+Probe concurrency trên `uth_erp56_f220693c` đạt 5/5, exit 0. Hai backend PostgreSQL độc lập quan sát chờ khóa và kiểm tra trạng thái Booking, `booked_count` cùng invariant sau kết thúc giao dịch. Kiểm thử nghiệp vụ bổ sung trên `uth_pr64_qa_d1c8fdce` xác nhận cutoff chính xác 31/30/29 phút bằng đồng hồ cố định, quyền sở hữu, kiểm tra time/capacity và quyền kế thừa của Manager.
+
+Edge retest trên cùng revision xác nhận Confirm bằng Manager, Serve bằng Cashier, Cancel Draft bằng Manager, Note readonly ở Served/Cancelled và state giữ đúng sau reload. Kiểm tra URL trực tiếp Booking khác chủ chuyển Student B về danh sách cá nhân, RPC đọc record trả AccessError. List/Search của Booking và Slot đạt filter, nhóm trạng thái và truy vấn rỗng. Manager cập nhật capacity và Open/Close Slot qua giao diện. Khi lưu capacity âm, Odoo hiển thị Validation Error và dữ liệu lưu giữ nguyên.
+
 ## Ca kiểm thử nghiệp vụ KAN-179
 
 **PENDING HUMAN ACTION.** Database mục tiêu là `uth_canteen_demo`, Odoo Community 20.0. Source dùng để chuẩn bị nghiệm thu là `develop@cba2814df8e28bd4c0ffb063b5931691158c0a08`. Khi chạy, ghi phiên bản và SHA của môi trường thực tế.

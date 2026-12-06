@@ -252,7 +252,7 @@ Module khai báo 4 nhóm quyền phân cấp trong [canteen_security.xml](../add
 2. **Nghiệm thu UAT thực tế & Video Demo (`KAN-179`, `KAN-180`):** Đã hoàn tất dry-run kỹ thuật trên `uth_canteen_demo`, nhưng vẫn cần người thật diễn tập, quay video demo và điền chữ ký xác nhận vào [acceptance-signoff.md](uat/acceptance-signoff.md) và [recording-and-feedback.md](demo/recording-and-feedback.md).
 3. **Tính năng ngoài phạm vi MVP (Phase 2):** Thanh toán trực tuyến tự động VietQR/MoMo/VNPay qua webhook, cron tự động hủy phiếu No-show sau 15 phút (hiện mới có thiết kế ở SRS), và ứng dụng mobile native / thẻ sinh viên RFID.
 
-TV5 đánh giá phần triển khai kỹ thuật theo từng revision. KAN-179 còn chờ Actual, ảnh và sign-off của tester cho bảy ca. KAN-180 còn chờ bản ghi xuyên suốt có tiếng, playback và phản hồi. Việc đối chiếu Jira và xác minh độc lập gói backup chính thức còn phụ thuộc quyền dự án và bản bàn giao từ TV1.
+TV5 đánh giá phần triển khai kỹ thuật theo từng revision. KAN-179 còn chờ Actual, ảnh và sign-off của tester cho bảy ca. KAN-180 còn chờ bản ghi xuyên suốt có tiếng, playback và phản hồi. TV5 đã restore độc lập gói chính thức trên PostgreSQL 16.14, Odoo login HTTP 200. Release MVP đạt 18/18 và Handover 15/15 ở detached HEAD. Handover trên nhánh PR đạt 14/15 do TC-HO-15. Probe concurrency mới đạt 5/5. Việc đồng bộ chứng từ Jira còn phụ thuộc phiên truy cập dự án.
 
 ### 4.3. Hướng phát triển giai đoạn tiếp theo (Phase 2)
 

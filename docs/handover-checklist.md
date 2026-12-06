@@ -100,6 +100,8 @@
 
 PR #64 bàn giao biểu mẫu UAT, shot list và kết quả preflight. Jira cần phiên xác thực được cấp quyền trên dự án KAN để đối chiếu Acceptance Criteria và đính kèm bằng chứng cho từng ticket.
 
+TV5 đã kiểm tra độc lập gói chính thức trên PostgreSQL 16.14. Odoo login HTTP 200. Release MVP 18/18. Handover 15/15 ở detached HEAD và 14/15 trên nhánh PR do TC-HO-15. Xem [biên bản kiểm định bổ sung](uat/acceptance-signoff.md).
+
 ### 3.5. DevOps, Tích Hợp & Đóng Gói Hệ Thống (DevOps & Integration — TV1)
 - [x] Toàn bộ 12 nhiệm vụ Jira của TV1 ([KAN-123](https://nguyenthinhk52005.atlassian.net/browse/KAN-123) đến [KAN-134](https://nguyenthinhk52005.atlassian.net/browse/KAN-134)) hoàn thành trên Jira.
 - [x] Xây dựng và nâng cấp bộ script sao lưu/phục hồi CSDL (`scripts/db_archive.py`, `.ps1`, `.sh`, lọc an toàn header `pg_dump` v19 → `postgres:16` không chạm dữ liệu `COPY`, kèm `scripts/test_db_archive.py` **2/2 PASS**).
