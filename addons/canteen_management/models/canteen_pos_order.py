@@ -31,13 +31,27 @@ class PosOrder(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
-        if not self.env.su and any(self._CANTEEN_PROTECTED.intersection(v) for v in vals_list):
-            raise AccessError(_("Use the canteen order workflow."))
+        if not self.env.su:
+            cleaned_vals_list = []
+            for vals in vals_list:
+                touched = self._CANTEEN_PROTECTED.intersection(vals)
+                if touched:
+                    if any(vals[field] not in (False, None) for field in touched):
+                        raise AccessError(_("Use the canteen order workflow."))
+                    vals = {k: v for k, v in vals.items() if k not in touched}
+                cleaned_vals_list.append(vals)
+            vals_list = cleaned_vals_list
         return super().create(vals_list)
 
     def write(self, vals):
-        if not self.env.su and self._CANTEEN_PROTECTED.intersection(vals):
-            raise AccessError(_("Use the canteen order workflow."))
+        if not self.env.su:
+            touched = self._CANTEEN_PROTECTED.intersection(vals)
+            if touched:
+                for field in touched:
+                    new_val = False if vals[field] is None else vals[field]
+                    if any((order[field] or False) != new_val for order in self.sudo()):
+                        raise AccessError(_("Use the canteen order workflow."))
+                vals = {k: v for k, v in vals.items() if k not in touched}
         result = super().write(vals)
         if vals.get("state") == "cancel":
             self.filtered(lambda o: o.service_state and o.service_state != "completed").sudo().write(
