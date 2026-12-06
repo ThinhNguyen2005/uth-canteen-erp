@@ -24,10 +24,8 @@ class PosOrder(models.Model):
     _unique_canteen_key = models.Constraint("UNIQUE(canteen_request_key)", "Order request already exists.")
     _unique_canteen_tracking = models.Constraint("UNIQUE(canteen_tracking_token)", "Order tracking token already exists.")
 
-    _CANTEEN_PROTECTED = {
-        "service_state", "fulfillment_type", "canteen_request_key",
-        "canteen_request_hash", "canteen_tracking_token",
-    }
+    _CANTEEN_SYSTEM_FIELDS = {"canteen_request_key", "canteen_request_hash", "canteen_tracking_token"}
+    _CANTEEN_PROTECTED = {"service_state", "fulfillment_type"} | _CANTEEN_SYSTEM_FIELDS
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -36,7 +34,7 @@ class PosOrder(models.Model):
             for vals in vals_list:
                 touched = self._CANTEEN_PROTECTED.intersection(vals)
                 if touched:
-                    if any(vals[field] not in (False, None) for field in touched):
+                    if any(vals[field] is not False and vals[field] is not None for field in touched):
                         raise AccessError(_("Use the canteen order workflow."))
                     vals = {k: v for k, v in vals.items() if k not in touched}
                 cleaned_vals_list.append(vals)
@@ -47,9 +45,18 @@ class PosOrder(models.Model):
         if not self.env.su:
             touched = self._CANTEEN_PROTECTED.intersection(vals)
             if touched:
-                for field in touched:
+                self.check_access("write")
+                unreadable = touched & self._CANTEEN_SYSTEM_FIELDS
+                if unreadable and not self.env.user.has_group("base.group_system"):
+                    if any(vals[field] is not False and vals[field] is not None for field in unreadable):
+                        raise AccessError(_("Use the canteen order workflow."))
+                else:
+                    unreadable = set()
+                for field in touched - unreadable:
                     new_val = False if vals[field] is None else vals[field]
-                    if any((order[field] or False) != new_val for order in self.sudo()):
+                    if new_val is not False and not isinstance(new_val, str):
+                        raise AccessError(_("Use the canteen order workflow."))
+                    if any((order[field] or False) != new_val for order in self):
                         raise AccessError(_("Use the canteen order workflow."))
                 vals = {k: v for k, v in vals.items() if k not in touched}
         result = super().write(vals)

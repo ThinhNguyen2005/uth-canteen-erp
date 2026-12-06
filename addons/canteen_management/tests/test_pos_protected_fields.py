@@ -35,6 +35,36 @@ class TestCanteenPosProtectedFields(TestPoSCommon):
         self.assertFalse(order.service_state)
         self.assertFalse(order.fulfillment_type)
 
+    def test_numeric_zero_is_not_an_empty_protected_value(self):
+        order = self._new_order()
+        order.write({"service_state": None, "fulfillment_type": False})
+        for field in ("service_state", "fulfillment_type"):
+            with self.subTest(field=field), self.assertRaises(AccessError), self.env.cr.savepoint():
+                self._new_order(**{field: 0})
+            with self.subTest(field=field), self.assertRaises(AccessError), self.env.cr.savepoint():
+                order.write({field: 0})
+        self.assertFalse(order.service_state)
+        self.assertFalse(order.fulfillment_type)
+
+    def test_cashier_keeps_system_only_fields_untouched(self):
+        samples = {
+            "canteen_request_key": "test-request-key",
+            "canteen_request_hash": "test-request-hash",
+            "canteen_tracking_token": "test-tracking-token",
+        }
+        order = self._new_order(**dict.fromkeys(samples, None))
+        order.sudo().write(samples)
+        order.write({**dict.fromkeys(samples, False), "internal_note": "Cashier note"})
+        self.assertEqual(order.internal_note, "Cashier note")
+        for field, value in samples.items():
+            with self.subTest(field=field), self.assertRaises(AccessError), self.env.cr.savepoint():
+                order.read([field])
+            with self.subTest(field=field), self.assertRaises(AccessError), self.env.cr.savepoint():
+                self._new_order(**{field: value})
+            with self.subTest(field=field), self.assertRaises(AccessError), self.env.cr.savepoint():
+                order.write({field: "invalid-input"})
+            self.assertEqual(order.sudo()[field], value)
+
     def test_write_keeps_unchanged_protected_fields(self):
         order = self._new_order()
         order.sudo().write({
