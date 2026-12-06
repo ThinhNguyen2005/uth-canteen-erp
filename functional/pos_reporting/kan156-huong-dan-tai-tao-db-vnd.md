@@ -35,10 +35,17 @@ pg_restore -h 127.0.0.1 -p 5434 -U postgres --no-owner --role=odoo -d uth_kan151
 ```
 
 ### Bước 3: Chạy độc lập 3 script xác minh (`exit code = 0`)
+- **Nếu chạy trên Docker Compose:**
 ```powershell
-Get-Content functional/pos_reporting/kan155-community-evidence-check.py | odoo-bin shell -d uth_kan151_152_test_20261126 --no-http
-Get-Content functional/pos_reporting/kan152-vnd-pricelist-regression.py | odoo-bin shell -d uth_kan151_152_test_20261126 --no-http
-Get-Content functional/pos_reporting/kan156-vnd-demo-smoke.py | odoo-bin shell -d uth_kan151_152_test_20261126 --no-http
+Get-Content functional/pos_reporting/kan155-community-evidence-check.py | docker exec -i <odoo_container> odoo shell -d uth_kan151_152_test_20261126 --no-http
+Get-Content functional/pos_reporting/kan152-vnd-pricelist-regression.py | docker exec -i <odoo_container> odoo shell -d uth_kan151_152_test_20261126 --no-http
+Get-Content functional/pos_reporting/kan156-vnd-demo-smoke.py | docker exec -i <odoo_container> odoo shell -d uth_kan151_152_test_20261126 --no-http
+```
+- **Nếu chạy trực tiếp trên Windows (kèm file cấu hình `-c <odoo.conf>` trỏ cổng PostgreSQL `5434`):**
+```powershell
+Get-Content functional/pos_reporting/kan155-community-evidence-check.py | odoo-bin shell -c <odoo.conf> -d uth_kan151_152_test_20261126 --no-http
+Get-Content functional/pos_reporting/kan152-vnd-pricelist-regression.py | odoo-bin shell -c <odoo.conf> -d uth_kan151_152_test_20261126 --no-http
+Get-Content functional/pos_reporting/kan156-vnd-demo-smoke.py | odoo-bin shell -c <odoo.conf> -d uth_kan151_152_test_20261126 --no-http
 ```
 
 ## 3. Cách 2: Tái tạo sạch từ đầu trên DB Odoo Community 20.0 mới (không cần file `.dump`)
