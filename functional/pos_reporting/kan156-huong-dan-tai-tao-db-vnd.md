@@ -11,7 +11,7 @@
 - **Nội dung phiên kiểm chứng đã có sẵn trong bản dump:**
   - Phiên lịch sử **Session #35** (`UTH Canteen - Main Counter/00033`): giữ nguyên lịch sử để đối chiếu nguồn gốc dòng `Cash correction 165.000 VND` (`500.000 - 335.000` chênh lệch tiền mặt đầu ca).
   - Phiên sạch mới **Session #38** (`UTH Canteen - Main Counter/00035`, ngày `06/12/2026`): mở ca khớp đúng số dư chuyển kỳ `556.000 VND`, 4 đơn `[142, 143, 144, 145]` = `141.000 VND` (`56.000` Tiền mặt + `85.000` Chuyển khoản mô phỏng), phiếu xuất kho `UTHWH/POS/00004` (`done`, trừ `UTH-DRINK-04` từ `45 -> 43`), đóng ca `612.000 VND`, **0 chênh lệch két, 0 dòng `Cash correction`**.
-- **Kênh chia sẻ tệp `.dump`:** Chia sẻ trực tiếp qua kênh nhóm / đính kèm hồ sơ bàn giao ngoài Git cho TV1 & TV5.
+- **Kênh chia sẻ tệp `.dump`:** Đã đính kèm trực tiếp lên ticket Jira [KAN-156](https://nguyenthinhk52005.atlassian.net/browse/KAN-156) (`attachment #10053`, `uth_kan151_152_vnd_20261206.dump`) để TV1 & TV5 tải trực tiếp và tái kiểm độc lập.
 
 ## 2. Cách 1: Khôi phục nhanh từ tệp `.dump` (khuyến nghị cho TV1/TV5 tái kiểm độc lập)
 
