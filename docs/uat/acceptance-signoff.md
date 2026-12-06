@@ -57,6 +57,10 @@ Trong phiên tự động riêng trên DB VND, trình duyệt đã gửi đơn Q
 
 Bảy ca trên là kiểm chứng kỹ thuật. Actual, tester, chữ ký và kết luận Human UAT do người nghiệp vụ điền sau khi trực tiếp thực hiện. Bản cài QA dành cho nghiệm thu cần được xác nhận revision trước phiên.
 
+### Hậu kiểm candidate POS PR #68
+
+Bảy ca Edge UAT-01 đến UAT-07 đã chạy lại và đạt trên đúng candidate `dce96cf`, DB `uth_kan180_pr68uat_b56f8b2a`. Bằng chứng mới có timestamp và ảnh từng ca. Checkout native đã retest PASS trên `dce96cf` với một phiên VND có hai khoản đã ghi sổ, đóng két chênh lệch 0 và Pivot khớp 76.000 VND. Luồng này là phần QA kỹ thuật của KAN-180. Phiếu Human UAT UAT-01 đến UAT-07 giữ trống tên tester, Actual và sign-off cho tới khi người thực hiện xác nhận. Phiếu trực tiếp trên bản sao riêng có link đến từng record trong hồ sơ evidence.
+
 ## Phiếu sign-off dành cho người thực hiện
 
 Ghi tên tester và role thực tế, ngày giờ, DB, SHA và phiên bản Odoo. Với từng ca UAT-01 đến UAT-07, ghi Expected / Actual / PASS, FAIL hoặc BLOCKED / Screenshot / Defect ID / Retest. Tên ảnh nên có mã ca và role. Ca UAT-04 cần ghi kênh kiểm thử và giờ thực tế; chủ phiếu dùng nút Cancel khi `can_cancel_booking` cho phép. Ghi thời gian bắt đầu ca và thời gian máy chủ khi kiểm tra cutoff.

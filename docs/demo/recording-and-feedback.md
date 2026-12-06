@@ -55,3 +55,23 @@ Playwright Edge ghi thao tác thực tế trên `uth_kan180_vnd_aebddfee`, bản
 Bản dựng kỹ thuật `KAN-180-UTH-CANTEEN-E2E-TECHNICAL-PARTIAL.mp4` có tiếng Việt tổng hợp offline Microsoft An. Native POS mở phiên nhưng xác thực tiền mặt gặp `TV5-POS-01`, giao dịch chưa ghi sổ. Cảnh đối soát cho thấy chứng từ mẫu của phiên đã đóng: 40.000 VND tiền mặt, 36.000 VND chuyển khoản mô phỏng. Không tính các chứng từ mẫu là thanh toán của lượt quay mới. Pivot đã retest PASS cho `TV5-REPORT-01`. Dùng bộ lọc Invoiced và bỏ Not Cancelled để xem 76.000 VND của chứng từ mẫu đã lập hóa đơn. Lần quay chưa xác thực được thanh toán mới.
 
 KAN-180 chờ fix/retest POS, video cuối đủ phạm vi, phản hồi và quyết định của nhóm. Hồ sơ evidence lưu file MP4, checksum, log và ảnh. Reviewer không cần đưa file video hoặc backup database vào Git.
+
+## Retest POS E2E trên PR #68 (06/12/2026 ICT)
+
+Source Odoo: `dce96cf0288e27cd30837ec4cf4832a3d40ed7eb`. Database VND cách ly `uth_kan180_pr68_2e0b82ae` được sao lưu trước khi chạy và upgrade exit 0. PR #68 vẫn mở. Đây là kết quả của candidate TV4, chờ review và hậu kiểm trên develop sau merge.
+
+| Shot | Kết quả đã xác minh | Bằng chứng trong gói TV5 |
+|---|---|---|
+| 01 | Manager đăng nhập và mở Odoo 20 | Ảnh PR68-01-manager |
+| 02 | Odoo xác nhận PO P00003 qua giao diện | Ảnh PR68-02-po-confirmed |
+| 03 | Receipt QAVN/IN/00003 Done, tồn tăng 8 → 13 | Ảnh PR68-03-receipt-done |
+| 04 | Cashier mở phiên VND; số đầu ca cuối ghi 240.000 VND | Ảnh PR68-04-opening-cash, log verified-cash |
+| 05 | Native POS ghi 40.000 tiền mặt và 36.000 chuyển khoản mô phỏng. Giá Student 10%; hai hóa đơn đã ghi sổ. | Ảnh PR68-05-student-price, payment, receipt. Ledger INV/2026/00007–00008. |
+| 06 | Hai đơn cuối trừ đúng hai đơn vị, tồn 9 → 7 | Ảnh PR68-06-inventory-before-close và ledger |
+| 07 | Phiên 00005 Closed. 240.000 đầu ca + 40.000 thu tiền mặt = 280.000 kiểm đếm, chênh lệch 0. | Ảnh PR68-07-cash-reconcile và ledger |
+| 08 | Orders Analysis lọc Invoiced, nhóm Per session, dòng 00005 hiện 76.000 VND | Ảnh PR68-08-pivot-invoiced |
+| 09 | Tổng native POS, Payment, hai hóa đơn và Pivot khớp 76.000 VND | Ảnh PR68-09-session-closed và ledger |
+
+Các phiên QA trước giữ nguyên chứng từ. Phiên đầu reset bảng giá nếu chọn khách sau khi đặt Student. Phiên kế tiếp ghi đúng giỏ hàng nhưng nhập số kiểm đếm không tính tiền đầu ca kế thừa. Phiên 00005 đã sửa thứ tự thao tác và đối chiếu tiền đầu ca trước khi đóng.
+
+Video `video/final/KAN-180-UTH-CANTEEN-FINAL-E2E-DEMO.mp4` trong gói evidence đã quay đủ 9 shot kỹ thuật bằng Edge, có tiếng Việt tổng hợp offline. Bản trước và các clip QA chưa đạt được lưu làm bổ trợ. Feedback và sign-off của người xem vẫn chờ. Kết quả candidate không tự đóng Jira.

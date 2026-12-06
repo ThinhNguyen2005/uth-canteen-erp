@@ -254,7 +254,7 @@ Module khai báo 4 nhóm quyền phân cấp trong [canteen_security.xml](../add
 
 TV5 đánh giá phần triển khai kỹ thuật theo từng revision. KAN-179 còn chờ Actual, ảnh và sign-off của tester cho bảy ca. KAN-180 còn chờ bản ghi xuyên suốt có tiếng, playback và phản hồi. TV5 đã restore độc lập gói chính thức trên PostgreSQL 16.14, Odoo login HTTP 200. Release MVP đạt 18/18 và Handover 15/15 ở detached HEAD. Handover trên nhánh PR đạt 14/15 do TC-HO-15. Probe concurrency mới đạt 5/5. Việc đồng bộ chứng từ Jira còn phụ thuộc phiên truy cập dự án.
 
-Trong lượt 06/12, TV5 chạy bảy ca trình duyệt trên bản sao QA, bao gồm cutoff, phạm vi chính chủ, vòng đời Booking và validation. Bản quay VND ghi nhận luồng mua hàng, nhập kho, đặt món QR và các trạng thái bếp. Pivot doanh thu khớp 76.000 VND khi chỉ lọc giao dịch đã lập hóa đơn. Lỗi POS khi xác thực thanh toán mới vẫn đang theo dõi. Nghiệm thu người dùng và phản hồi demo sẽ được bổ sung khi thực hiện xong.
+Trong lượt 06/12, TV5 chạy bảy ca trình duyệt trên bản sao QA, bao gồm cutoff, phạm vi chính chủ, vòng đời Booking và validation. Bản quay VND ghi nhận luồng mua hàng, nhập kho, đặt món QR và các trạng thái bếp. Pivot doanh thu khớp 76.000 VND khi chỉ lọc giao dịch đã lập hóa đơn. Trên candidate PR #68, TV5 đã ghi nhận hai khoản thanh toán mới, tổng 76.000 VND, hai hóa đơn ghi sổ, tồn sau hai đơn giảm 9 → 7, két chênh lệch 0 và Pivot khớp đúng phiên. Phần kiểm thử candidate chờ review và kiểm tra lại trên develop. Nghiệm thu người dùng và phản hồi demo sẽ được bổ sung khi thực hiện xong.
 
 ### 4.3. Hướng phát triển giai đoạn tiếp theo (Phase 2)
 
