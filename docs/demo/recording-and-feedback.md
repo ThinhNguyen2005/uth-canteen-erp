@@ -52,6 +52,6 @@ Final acceptance: PENDING SIGN-OFF. TV1 review tài liệu và nhóm xác nhận
 
 Playwright Edge ghi thao tác thực tế trên `uth_kan180_vnd_aebddfee`, bản sao VND có sao lưu và filestore, source `bed7e9c`. PO P00002 và Receipt QAVN/IN/00002 được xác nhận trên UI, tồn kho 3 → 8. Đã ghi Meal Slot, Student tạo Booking, Confirm/Serve/Cancel, QR, bốn trạng thái KDS, báo hết món và Internal HTTP 403.
 
-Bản dựng kỹ thuật `KAN-180-UTH-CANTEEN-E2E-TECHNICAL-PARTIAL.mp4` có tiếng Việt tổng hợp offline Microsoft An. Native POS mở phiên nhưng xác thực tiền mặt gặp `TV5-POS-01`, giao dịch chưa ghi sổ. Cảnh đối soát cho thấy chứng từ mẫu của phiên đã đóng: 40.000 VND tiền mặt, 36.000 VND chuyển khoản mô phỏng. Không tính các chứng từ mẫu là thanh toán của lượt quay mới. Pivot còn chờ retest `TV5-REPORT-01`.
+Bản dựng kỹ thuật `KAN-180-UTH-CANTEEN-E2E-TECHNICAL-PARTIAL.mp4` có tiếng Việt tổng hợp offline Microsoft An. Native POS mở phiên nhưng xác thực tiền mặt gặp `TV5-POS-01`, giao dịch chưa ghi sổ. Cảnh đối soát cho thấy chứng từ mẫu của phiên đã đóng: 40.000 VND tiền mặt, 36.000 VND chuyển khoản mô phỏng. Không tính các chứng từ mẫu là thanh toán của lượt quay mới. Pivot đã retest PASS cho `TV5-REPORT-01`. Dùng bộ lọc Invoiced và bỏ Not Cancelled để xem 76.000 VND của chứng từ mẫu đã lập hóa đơn. Lần quay chưa xác thực được thanh toán mới.
 
-KAN-180 chờ fix/retest POS và báo cáo, video cuối đủ phạm vi, phản hồi và quyết định của nhóm. Hồ sơ evidence lưu file MP4, checksum, log và ảnh. Reviewer không cần đưa file video hoặc backup database vào Git.
+KAN-180 chờ fix/retest POS, video cuối đủ phạm vi, phản hồi và quyết định của nhóm. Hồ sơ evidence lưu file MP4, checksum, log và ảnh. Reviewer không cần đưa file video hoặc backup database vào Git.

@@ -53,7 +53,7 @@ Kiểm tra trước phiên xác nhận trang Odoo trả HTTP 200, đăng nhập 
 
 Đã sao lưu `uth_canteen_demo` trước khi thao tác và chỉ ghi trên bản sao `uth_kan180_uat_aebddfee`. Source `bed7e9c810babcf86f122f5d81043b1deeede29d`. UAT-01, 02, 03, 05, 06 và 07 đạt ở lượt đầu. UAT-04 ban đầu FAIL vì bản sao nạp XML cũ. Sau upgrade addon, UI hiện Cancel tại 1909 giây và 1850 giây, ẩn tại 1790 giây. Đây là kết quả theo phút thực đo. Kiểm tra ORM trước đó đo mốc chính xác 30 phút.
 
-Trong phiên tự động riêng trên DB VND, trình duyệt đã gửi đơn QR, xử lý đủ bốn trạng thái KDS, bật báo hết món và xác minh Internal bị từ chối. POS thu tiền mặt qua giao diện hiện lỗi “Use the canteen order workflow” khi đồng bộ đơn. Đối soát cho thấy phiên mới chưa có thanh toán ghi sổ. `TV5-POS-01` chờ TV4/TV3. Pivot doanh thu chưa hiển thị ở lượt quay. Chứng từ đã thanh toán 76.000 VND thuộc phiên mẫu trước đó.
+Trong phiên tự động riêng trên DB VND, trình duyệt đã gửi đơn QR, xử lý đủ bốn trạng thái KDS, bật báo hết món và xác minh Internal bị từ chối. POS thu tiền mặt qua giao diện hiện lỗi “Use the canteen order workflow” khi đồng bộ đơn. Đối soát cho thấy phiên mới chưa có thanh toán ghi sổ. `TV5-POS-01` chờ TV4/TV3. Pivot doanh thu đã retest PASS trên bản sao VND. Mặc định Not Cancelled hiện 116.000 VND vì có một phiếu Draft. Khi chỉ chọn Invoiced, Pivot hiện 76.000 VND của phiên mẫu trước đó.
 
 Bảy ca trên là kiểm chứng kỹ thuật. Actual, tester, chữ ký và kết luận Human UAT do người nghiệp vụ điền sau khi trực tiếp thực hiện. Bản cài QA dành cho nghiệm thu cần được xác nhận revision trước phiên.
 
