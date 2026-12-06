@@ -14,7 +14,7 @@ Shot list theo thứ tự demo-plan.md. Mở đầu giới thiệu UTH Canteen v
 | 6 | Validation, quyền, QR và KDS | Slot Full/Closed, kiểm tra theo role sau reload, QR đặt món, KDS Chờ nấu → Đang nấu → Sẵn sàng giao → Đã giao món và báo hết món |
 | 7 | Reporting và tổng kết | Bộ lọc ngày và số liệu khớp, giới hạn còn lại |
 
-Quay E2E, feedback và playback toàn bản: PENDING HUMAN ACTION. Người trình bày, ngày quay, thời lượng, video gốc, link chia sẻ và lỗi phát sinh: chờ ghi. Ghi từng bước Actual / Duration / Issue / Recovery. TV5 điều phối shot Booking/Slot, TV2 phụ trách Purchase/Inventory, TV3 POS, TV1 Reporting theo phân công được xác nhận. Chỉ dùng dữ liệu demo và che thông tin đăng nhập.
+Lịch sử chuẩn bị phiên. Bản QA 13 nội dung và kết quả playback được cập nhật ở cuối tài liệu. Feedback của nhóm còn chờ. Người trình bày, ngày quay, thời lượng, video gốc, link chia sẻ và lỗi phát sinh: chờ ghi. Ghi từng bước Actual / Duration / Issue / Recovery. TV5 điều phối shot Booking/Slot, TV2 phụ trách Purchase/Inventory, TV3 POS, TV1 Reporting theo phân công được xác nhận. Chỉ dùng dữ liệu demo và che thông tin đăng nhập.
 
 Chuẩn bị tự động đã xác minh registry và quyền đọc qua RPC trên DB mục tiêu. Ba Slot và năm Booking giả lập sẵn sàng để diễn tập. Các bước POS, tồn kho, báo cáo và quay vẫn cần người phụ trách thực hiện và ghi actual.
 
@@ -46,7 +46,7 @@ Final acceptance: PENDING SIGN-OFF. TV1 review tài liệu và nhóm xác nhận
   2. `cashier@uth.edu.vn`: Xác nhận xem được danh sách `Meal Bookings` đã xác nhận và truy cập `Kitchen Display`.
   3. `kitchen@uth.edu.vn`: Xác nhận xem được `Meal Slots` (read-only), `Kitchen Display` và `/canteen/kitchen/stock`.
   4. Backup & Clean Restore: Gói `KAN-191-demo-backup.zip` (`SHA-256: 6eb124b9ec85253d4848089f002e416e44ed930f885c8aa4910ce54562d6f67e`) phục hồi thành công sang `uth_canteen_accept` (`HTTP 200`).
-* **Trạng thái Video Demo & Phản hồi người xem:** **PENDING HUMAN ACTION** — Chờ TV5 (`@AnhPhu2306`) quay video demo màn hình thật, điền link video và thu thập dòng Feedback + Sign-off chính thức.
+* **Trạng thái Video Demo & Phản hồi người xem:** **PENDING HUMAN ACTION** — Bản QA đã công bố ở mục cập nhật 06/12. TV5 thu feedback và sign-off của người xem.
 
 ## Bản quay kỹ thuật 06/12/2026
 
@@ -75,3 +75,9 @@ Source Odoo: `dce96cf0288e27cd30837ec4cf4832a3d40ed7eb`. Database VND cách ly `
 Các phiên QA trước giữ nguyên chứng từ. Phiên đầu reset bảng giá nếu chọn khách sau khi đặt Student. Phiên kế tiếp ghi đúng giỏ hàng nhưng nhập số kiểm đếm không tính tiền đầu ca kế thừa. Phiên 00005 đã sửa thứ tự thao tác và đối chiếu tiền đầu ca trước khi đóng.
 
 Video `video/final/KAN-180-UTH-CANTEEN-FINAL-E2E-DEMO.mp4` trong gói evidence đã quay đủ 9 shot kỹ thuật bằng Edge, có tiếng Việt tổng hợp offline. Bản trước và các clip QA chưa đạt được lưu làm bổ trợ. Feedback và sign-off của người xem vẫn chờ. Kết quả candidate không tự đóng Jira.
+
+## Bản QA đầy đủ · 06/12/2026 ICT
+
+Video QA ghi thao tác Odoo 20 thực tế ở PR #68 `dce96cf0288e27cd30837ec4cf4832a3d40ed7eb`, database `uth_kan180_pr68_2e0b82ae`. Đăng nhập Manager với ô nhập được che, Purchase, Receipt/Inventory, POS VND, tiền mặt và chuyển khoản mô phỏng, Meal Slots, Booking Confirm/Serve/Cancel, QR, bốn trạng thái KDS, báo hết món, Internal bị từ chối, đóng phiên/đối soát và Reporting. Hai khoản thu 40.000 và 36.000 VND thuộc phiên POS `00005`, Pivot 76.000 VND, két chênh lệch 0. Đơn QR dùng một quầy riêng trong cùng DB QA. Video có thuyết minh tiếng Việt offline, FFmpeg giải mã đến hết, Edge phát đến hết và file tải từ GitHub khớp SHA-256 `f725b27d94adf5e3c07bd46d5079d03fa2089aa1a63e8a68ccbaadbf39ef2d5a`. [GitHub QA prerelease](https://github.com/ThinhNguyen2005/uth-canteen-erp/releases/tag/tv5-kan122-qa-20261206) · [Tải MP4](https://github.com/ThinhNguyen2005/uth-canteen-erp/releases/download/tv5-kan122-qa-20261206/KAN-180-UTH-CANTEEN-QA-FULL.mp4).
+
+KAN-179 PENDING HUMAN ACTION. Bảy ca Edge đã xác minh cho mục đích kỹ thuật. Actual nghiệp vụ, tester và chữ ký chỉ ghi khi người kiểm thử thực hiện và xác nhận. KAN-180 chờ feedback và xác nhận của nhóm. TV5-POS-01 chờ review PR #68 và hậu kiểm trên develop sau merge.

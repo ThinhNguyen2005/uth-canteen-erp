@@ -78,3 +78,9 @@ Mỗi ca UAT-01 đến UAT-07 cần một bản ghi với các trường dưới
 | ___ | ___ | ___ | ___ | Theo bảng ca | ___ | NOT RUN | ___ | ___ | ___ | ___ |
 
 Phiên nghiệp vụ bổ sung chạy POS → QR đặt món → KDS → báo hết món → báo cáo. TV3 xác nhận giao dịch POS/VND, TV4 xác nhận vòng đời KDS, TV2 xác nhận số tồn liên quan, TV1 duyệt bằng chứng và người thực hiện ghi kết quả. KDS cần ghi rõ bốn mốc Chờ nấu, Đang nấu, Sẵn sàng giao và Đã giao món.
+
+## Bàn giao ca Human UAT · 06/12/2026 ICT
+
+KAN-179 PENDING HUMAN ACTION. Bảy ca Edge đã xác minh cho mục đích kỹ thuật. Actual nghiệp vụ, tester và chữ ký chỉ ghi khi người kiểm thử thực hiện và xác nhận. KAN-180 chờ feedback và xác nhận của nhóm. TV5-POS-01 chờ review PR #68 và hậu kiểm trên develop sau merge.
+
+Bốn ca protected fields chạy trên Odoo 20 bằng Cashier thường, 4/4, exit 0. [Commit test](https://github.com/ThinhNguyen2005/uth-canteen-erp/commit/dc29daaa6322e0c76a6a52f426b44279c7ebcee6) · [Yêu cầu TV4 tích hợp](https://github.com/ThinhNguyen2005/uth-canteen-erp/pull/68#issuecomment-7458366653). Phiếu thực hiện UAT-01 đến UAT-07 vẫn giữ các ô Actual và xác nhận cho tester.
