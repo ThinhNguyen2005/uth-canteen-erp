@@ -49,6 +49,14 @@ Chuẩn bị tự động ngày 05/12/2026. Odoo 20.0-20261123 và PostgreSQL 16
 
 Kiểm tra trước phiên xác nhận trang Odoo trả HTTP 200, đăng nhập tự động đạt 6/6 tài khoản. Dữ liệu nền vẫn có một ca Open, Full và Closed, cùng năm phiếu ở bốn trạng thái. Phiếu chạy KAN-122-UAT-DEMO-SESSION ghi thứ tự thao tác, ảnh cần thu và thông tin retest. **PENDING HUMAN ACTION** cho UAT-01 đến UAT-07. Actual, ảnh nghiệp vụ, tester và chữ ký chờ người thực hiện.
 
+## Kết quả Edge tự động ngày 06/12/2026
+
+Đã sao lưu `uth_canteen_demo` trước khi thao tác và chỉ ghi trên bản sao `uth_kan180_uat_aebddfee`. Source `bed7e9c810babcf86f122f5d81043b1deeede29d`. UAT-01, 02, 03, 05, 06 và 07 đạt ở lượt đầu. UAT-04 ban đầu FAIL vì bản sao nạp XML cũ. Sau upgrade addon, UI hiện Cancel tại 1909 giây và 1850 giây, ẩn tại 1790 giây. Đây là kết quả theo phút thực đo. Kiểm tra ORM trước đó đo mốc chính xác 30 phút.
+
+Trong phiên tự động riêng trên DB VND, trình duyệt đã gửi đơn QR, xử lý đủ bốn trạng thái KDS, bật báo hết món và xác minh Internal bị từ chối. POS thu tiền mặt qua giao diện hiện lỗi “Use the canteen order workflow” khi đồng bộ đơn. Đối soát cho thấy phiên mới chưa có thanh toán ghi sổ. `TV5-POS-01` chờ TV4/TV3. Pivot doanh thu chưa hiển thị ở lượt quay. Chứng từ đã thanh toán 76.000 VND thuộc phiên mẫu trước đó.
+
+Bảy ca trên là kiểm chứng kỹ thuật. Actual, tester, chữ ký và kết luận Human UAT do người nghiệp vụ điền sau khi trực tiếp thực hiện. Bản cài QA dành cho nghiệm thu cần được xác nhận revision trước phiên.
+
 ## Phiếu sign-off dành cho người thực hiện
 
 Ghi tên tester và role thực tế, ngày giờ, DB, SHA và phiên bản Odoo. Với từng ca UAT-01 đến UAT-07, ghi Expected / Actual / PASS, FAIL hoặc BLOCKED / Screenshot / Defect ID / Retest. Tên ảnh nên có mã ca và role. Ca UAT-04 cần ghi kênh kiểm thử và giờ thực tế; chủ phiếu dùng nút Cancel khi `can_cancel_booking` cho phép. Ghi thời gian bắt đầu ca và thời gian máy chủ khi kiểm tra cutoff.

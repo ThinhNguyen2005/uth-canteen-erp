@@ -47,3 +47,11 @@ Final acceptance: PENDING SIGN-OFF. TV1 review tài liệu và nhóm xác nhận
   3. `kitchen@uth.edu.vn`: Xác nhận xem được `Meal Slots` (read-only), `Kitchen Display` và `/canteen/kitchen/stock`.
   4. Backup & Clean Restore: Gói `KAN-191-demo-backup.zip` (`SHA-256: 6eb124b9ec85253d4848089f002e416e44ed930f885c8aa4910ce54562d6f67e`) phục hồi thành công sang `uth_canteen_accept` (`HTTP 200`).
 * **Trạng thái Video Demo & Phản hồi người xem:** **PENDING HUMAN ACTION** — Chờ TV5 (`@AnhPhu2306`) quay video demo màn hình thật, điền link video và thu thập dòng Feedback + Sign-off chính thức.
+
+## Bản quay kỹ thuật 06/12/2026
+
+Playwright Edge ghi thao tác thực tế trên `uth_kan180_vnd_aebddfee`, bản sao VND có sao lưu và filestore, source `bed7e9c`. PO P00002 và Receipt QAVN/IN/00002 được xác nhận trên UI, tồn kho 3 → 8. Đã ghi Meal Slot, Student tạo Booking, Confirm/Serve/Cancel, QR, bốn trạng thái KDS, báo hết món và Internal HTTP 403.
+
+Bản dựng kỹ thuật `KAN-180-UTH-CANTEEN-E2E-TECHNICAL-PARTIAL.mp4` có tiếng Việt tổng hợp offline Microsoft An. Native POS mở phiên nhưng xác thực tiền mặt gặp `TV5-POS-01`, giao dịch chưa ghi sổ. Cảnh đối soát cho thấy chứng từ mẫu của phiên đã đóng: 40.000 VND tiền mặt, 36.000 VND chuyển khoản mô phỏng. Không tính các chứng từ mẫu là thanh toán của lượt quay mới. Pivot còn chờ retest `TV5-REPORT-01`.
+
+KAN-180 chờ fix/retest POS và báo cáo, video cuối đủ phạm vi, phản hồi và quyết định của nhóm. Hồ sơ evidence lưu file MP4, checksum, log và ảnh. Reviewer không cần đưa file video hoặc backup database vào Git.
