@@ -19,6 +19,34 @@ CORE_TABLES = {"ir_module_module", "ir_model_data", "ir_config_parameter", "res_
                "canteen_meal_slot", "canteen_meal_booking"}
 CREATE_TABLE = re.compile(rb'^CREATE TABLE public\.([a-z_]+) \(')
 DUMP_RESTRICT = re.compile(rb'^\\(?:un)?restrict [a-zA-Z0-9]+\s*$')
+DUMP_SKIP_PG17_SET = re.compile(rb'^SET transaction_timeout\s*=\s*0;\s*$')
+DUMP_PREAMBLE_LINE = re.compile(
+    rb'^(?:[ \t]*|--.*|SET [a-z_]+\s*=\s*[^;]+;[ \t]*|SELECT pg_catalog\.set_config\([^;]+;[ \t]*)$'
+)
+DUMP_COPY_START = re.compile(rb'^COPY .+ FROM stdin;$')
+
+
+def filter_dump_lines(lines):
+    """Strip pg_dump preamble compatibility lines without touching COPY data or body SQL."""
+    in_preamble = True
+    in_copy = False
+    for line in lines:
+        stripped = line.rstrip(b"\r\n")
+        if in_copy:
+            yield line
+            if stripped == b"\\.":
+                in_copy = False
+            continue
+        if DUMP_RESTRICT.match(stripped):
+            continue
+        if in_preamble:
+            if DUMP_SKIP_PG17_SET.match(stripped):
+                continue
+            if not DUMP_PREAMBLE_LINE.match(stripped):
+                in_preamble = False
+        if DUMP_COPY_START.match(stripped):
+            in_copy = True
+        yield line
 
 
 def sha256(path):
@@ -150,9 +178,8 @@ def restore(path, target, *, check_checksum=True):
                 pipe_error = None
                 try:
                     with process.stdin:
-                        for line in dump:
-                            if not DUMP_RESTRICT.match(line):
-                                process.stdin.write(line)
+                        for line in filter_dump_lines(dump):
+                            process.stdin.write(line)
                 except OSError as error:
                     pipe_error = error
                 if process.wait():
@@ -184,8 +211,13 @@ def restore(path, target, *, check_checksum=True):
             "DO $$ BEGIN IF NOT EXISTS (SELECT FROM public.ir_module_module WHERE name='canteen_management' "
             "AND state='installed') THEN RAISE EXCEPTION 'canteen_management is not installed'; END IF; END $$;",
         )
-        db("psql", "--dbname", "postgres", "--no-psqlrc", "--set=ON_ERROR_STOP=1",
-           "--command", f'ALTER DATABASE "{staging}" RENAME TO "{target}"')
+        db(
+            "psql", "--dbname", "postgres", "--no-psqlrc", "--set=ON_ERROR_STOP=1",
+            "--command", f'ALTER DATABASE "{staging}" WITH ALLOW_CONNECTIONS false',
+            "--command", f"SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = '{staging}' AND pid <> pg_backend_pid()",
+            "--command", f'ALTER DATABASE "{staging}" RENAME TO "{target}"',
+            "--command", f'ALTER DATABASE "{target}" WITH ALLOW_CONNECTIONS true',
+        )
     except BaseException:
         if store_created:
             try:

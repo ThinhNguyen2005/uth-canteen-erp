@@ -16,6 +16,7 @@ tối ưu hóa quy trình vận hành chuỗi cung ứng, bán lẻ tại quầy
 
 Tính năng cốt lõi (Core Features):
 ----------------------------------
+
 * **Đặt món qua mã QR (KAN-157):**
   - Khách hàng quét mã QR trên bàn ăn thực tế (`restaurant.table.qr_token`) hoặc quầy mang đi (`pos.config.takeaway_qr_token`).
   - Xem thực đơn thời gian thực (lọc món `canteen_published = True`, hiển thị cảnh báo hết món `canteen_is_out_of_stock = True`).
@@ -23,8 +24,7 @@ Tính năng cốt lõi (Core Features):
 
 * **Đặt trước suất ăn theo ca (KAN-121):**
   - Quản lý khung giờ và sức chứa ca ăn (`canteen.meal.slot`).
-  - Đăng ký suất ăn (`canteen.meal.booking`) có cơ chế khóa dòng (`SELECT FOR UPDATE`)
-    xử lý đồng thời (Concurrency Safe), ngăn chặn vượt quá sức chứa.
+  - Đăng ký suất ăn (`canteen.meal.booking`) có cơ chế khóa dòng (`SELECT FOR UPDATE`) xử lý đồng thời (Concurrency Safe), ngăn chặn vượt quá sức chứa.
   - Tự động sinh mã phiếu đặt suất (`BKG-%(year)s%(month)s%(day)s-XXXX`).
 
 * **Bán lẻ tại quầy POS & Điều phối Bếp (KDS):**
@@ -36,6 +36,7 @@ Tính năng cốt lõi (Core Features):
 
 Tác nhân & Phân quyền (Roles & Security):
 -----------------------------------------
+
 1. Quản lý Căn tin (Canteen Manager - group_canteen_manager)
 2. Nhân viên Kho & Mua hàng (Kế thừa nhóm Odoo chuẩn: purchase.group_purchase_user, stock.group_stock_user)
 3. Nhân viên Bếp (Kitchen Staff - group_canteen_kitchen)
@@ -66,6 +67,7 @@ Tác nhân & Phân quyền (Roles & Security):
         "data/ir_sequence_data.xml",
         # 5. Views: Giao diện kế thừa các phân hệ chuẩn Odoo
         "views/product_template_views.xml",
+        "views/res_partner_views.xml",
         "views/restaurant_table_views.xml",
         "views/pos_order_views.xml",
         "views/pos_config_views.xml",

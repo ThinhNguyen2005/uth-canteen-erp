@@ -1,25 +1,32 @@
 # -*- coding: utf-8 -*-
 from odoo import _, api, fields, models
-from odoo.exceptions import ValidationError
+from odoo.exceptions import AccessError, ValidationError
 
 
 class ResPartner(models.Model):
     _inherit = "res.partner"
 
+    CANTEEN_STUDENT_FIELDS = frozenset(
+        {"is_canteen_student", "canteen_student_code", "canteen_student_class"}
+    )
+
     is_canteen_student = fields.Boolean(
         string="Là sinh viên UTH",
         default=False,
         index=True,
+        groups="canteen_management.group_canteen_cashier,canteen_management.group_canteen_manager",
     )
     canteen_student_code = fields.Char(
         string="Mã số sinh viên (MSSV)",
         size=32,
         index=True,
         copy=False,
+        groups="canteen_management.group_canteen_cashier,canteen_management.group_canteen_manager",
     )
     canteen_student_class = fields.Char(
         string="Lớp / Khoa",
         size=64,
+        groups="canteen_management.group_canteen_cashier,canteen_management.group_canteen_manager",
     )
 
     _unique_canteen_student_code = models.UniqueIndex(
@@ -54,3 +61,37 @@ class ResPartner(models.Model):
                 raise ValidationError(
                     _("Mã số sinh viên (MSSV) phải là duy nhất trên toàn hệ thống!")
                 )
+
+    def _is_canteen_manager(self):
+        return self.env.su or self.env.user.has_group(
+            "canteen_management.group_canteen_manager"
+        )
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        if not self._is_canteen_manager():
+            for vals in vals_list:
+                if any(vals.get(field) for field in self.CANTEEN_STUDENT_FIELDS):
+                    raise AccessError(
+                        _("Chỉ Quản lý Căn tin mới có quyền thiết lập thông tin sinh viên UTH!")
+                    )
+        return super().create(vals_list)
+
+    def write(self, vals):
+        touched = self.CANTEEN_STUDENT_FIELDS & set(vals)
+        if touched and not self._is_canteen_manager():
+            if not self.env.user.has_group("canteen_management.group_canteen_cashier"):
+                raise AccessError(
+                    _("Chỉ Quản lý Căn tin mới có quyền chỉnh sửa thông tin sinh viên UTH!")
+                )
+            for partner in self:
+                partner_su = partner.sudo()
+                for field in touched:
+                    if (partner_su[field] or False) != (vals[field] or False):
+                        raise AccessError(
+                            _("Chỉ Quản lý Căn tin mới có quyền chỉnh sửa thông tin sinh viên UTH!")
+                        )
+            vals = {k: v for k, v in vals.items() if k not in touched}
+            if not vals:
+                return True
+        return super().write(vals)
