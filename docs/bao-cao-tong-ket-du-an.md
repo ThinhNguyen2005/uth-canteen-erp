@@ -225,6 +225,12 @@ Module khai báo 4 nhóm quyền phân cấp trong [canteen_security.xml](../add
 
 ---
 
+### 3.4. Giao diện, phân quyền và kiểm thử (TV5)
+
+- Booking và Meal Slot có List/Form/Search, menu và window action trên Odoo Community 20. Booking Form dùng `can_cancel_booking` cho nút Cancel và khóa Note ở trạng thái Served/Cancelled. Confirm dành cho Manager, Serve dành cho Cashier/Manager theo trạng thái hợp lệ.
+- Bốn nhóm Canteen User, Kitchen, Cashier và Manager được kiểm tra cùng quyền kế thừa. Grant Odoo 20 áp dụng domain theo vai trò và `partner_id` cho phạm vi chính chủ. Quyền hiển thị nút và kiểm tra quyền ở backend đều được đối chiếu.
+- Bằng chứng kỹ thuật bao gồm kiểm thử addon, bộ tích hợp, trình duyệt theo vai trò và vòng đời Booking. [Biên bản UAT](uat/acceptance-signoff.md) và [hồ sơ Demo](demo/recording-and-feedback.md) ghi riêng kết quả chuẩn bị, ca nghiệp vụ, defect, retest và xác nhận của người thực hiện.
+
 ## CHƯƠNG 4: KIỂM THỬ, ĐÁNH GIÁ MỨC ĐỘ HOÀN THIỆN & HƯỚNG PHÁT TRIỂN
 
 ### 4.1. Tổng hợp kết quả kiểm thử toàn diện (Cập nhật 05/12/2026)
@@ -238,6 +244,8 @@ Module khai báo 4 nhóm quyền phân cấp trong [canteen_security.xml](../add
 | **5. Kiểm thử E2E trên trình duyệt (3 vai trò)** | Odoo Web `http://localhost:8069` (`uth_canteen_demo`) | **PASS 100%** | Kiểm chứng thực tế `admin` (tab sinh viên `res.partner`, cột `pos.order`, mở phiên POS, QR PNG, gửi đơn QR, KDS 3 cột, báo hết món), `cashier@uth.edu.vn` (thấy đơn booking & KDS) và `kitchen@uth.edu.vn` (Meal Slots, KDS, báo hết món). |
 | **6. Đối soát nghiệp vụ TV2 & TV3** | `functional/purchase_inventory/`, `functional/pos_reporting/` | **PASS 100%** (có ảnh & script tái kiểm) | TV2: 8 PO = `12,250,000 VND`, backorder, reordering. TV3: 4 phiên / 36 đơn = `1,387,000 VND` + phiên diễn tập sạch `Session #38` (4 đơn = `141,000 VND`, `556,000 -> 612,000 VND`, `0` Cash correction, phiếu `UTHWH/POS/00004` trừ `-2` `UTH-DRINK-04`), đủ 8 ảnh Community & 4 ảnh Education đã che PII. |
 
+Bốn ảnh đối chứng Odoo Education Online của PR #67 nằm ở Mục 3.1.2. Phiên POS VND sạch `#38` và bộ ảnh DM-01 đến DM-06 thuộc hồ sơ TV3. Video QA FINAL của TV5 ghi riêng phiên `00005` trên candidate PR #68.
+
 ### 4.2. Đánh giá mức độ hoàn thiện (Chức năng & Giao diện)
 
 #### Những điểm đã hoàn thiện tốt
@@ -248,8 +256,12 @@ Module khai báo 4 nhóm quyền phân cấp trong [canteen_security.xml](../add
   * Web Portal & KDS (`canteen_public.xml`): Responsive cho điện thoại sinh viên đặt QR, trang theo dõi trạng thái đơn, màn hình Bếp KDS 3 cột có âm thanh cảnh báo và trang báo hết món.
 
 #### Các điểm còn lại cần hoàn tất ở phía nhân sự trước khi nộp
-1. **Nghiệm thu UAT thực tế & Video Demo (`KAN-179`, `KAN-180`):** Đã hoàn tất dry-run kỹ thuật trên `uth_canteen_demo`, phiên POS VND sạch `#38` và 04 ảnh đối chứng Odoo Education Online (Mục 3.1.2), nhưng vẫn cần người thật diễn tập, quay video demo và điền chữ ký xác nhận vào [acceptance-signoff.md](uat/acceptance-signoff.md) và [recording-and-feedback.md](demo/recording-and-feedback.md).
+1. **Nghiệm thu UAT thực tế và Video Demo (`KAN-179`, `KAN-180`).** Đã hoàn tất dry-run trên `uth_canteen_demo`, ghi nhận phiên POS VND sạch `#38` và bốn ảnh Odoo Education Online ở Mục 3.1.2. Video QA FINAL 2:24 đã công bố từ bản sao VND. Người kiểm thử thực hiện và ký [phiếu Human UAT](uat/acceptance-signoff.md). Người xem và nhóm xác nhận [video đã công bố](demo/recording-and-feedback.md).
 2. **Tính năng ngoài phạm vi MVP (Phase 2):** Thanh toán trực tuyến tự động VietQR/MoMo/VNPay qua webhook, cron tự động hủy phiếu No-show sau 15 phút (hiện mới có thiết kế ở SRS), và ứng dụng mobile native / thẻ sinh viên RFID.
+
+TV5 đánh giá phần triển khai kỹ thuật theo từng revision. KAN-179 còn chờ Actual, ảnh và sign-off của tester cho bảy ca. KAN-180 có video công khai và playback đã kiểm chứng, còn chờ feedback và xác nhận nhóm. TV5 đã restore độc lập gói chính thức trên PostgreSQL 16.14, Odoo login HTTP 200. Release MVP đạt 18/18 và Handover 15/15 ở detached HEAD. Handover trên nhánh PR đạt 14/15 do TC-HO-15. Probe concurrency mới đạt 5/5. Việc đồng bộ chứng từ Jira còn phụ thuộc phiên truy cập dự án.
+
+Trong lượt 06/12, TV5 chạy bảy ca trình duyệt trên bản sao QA, bao gồm cutoff, phạm vi chính chủ, vòng đời Booking và validation. Bản quay VND ghi nhận luồng mua hàng, nhập kho, đặt món QR và các trạng thái bếp. Pivot doanh thu khớp 76.000 VND khi chỉ lọc giao dịch đã lập hóa đơn. Trên candidate PR #68, TV5 đã ghi nhận hai khoản thanh toán mới, tổng 76.000 VND, hai hóa đơn ghi sổ, tồn sau hai đơn giảm 9 → 7, két chênh lệch 0 và Pivot khớp đúng phiên. Phần kiểm thử candidate chờ review và kiểm tra lại trên develop. Nghiệm thu người dùng và phản hồi demo sẽ được bổ sung khi thực hiện xong.
 
 ### 4.3. Hướng phát triển giai đoạn tiếp theo (Phase 2)
 
@@ -265,3 +277,13 @@ Module khai báo 4 nhóm quyền phân cấp trong [canteen_security.xml](../add
 * **Phân tích & Kiến trúc:** [docs/srs.md](srs.md) · [docs/architecture.md](architecture.md) · [docs/data-contract.md](data-contract.md) · [docs/KAN-157-qr-order-data-analysis.md](KAN-157-qr-order-data-analysis.md) · [docs/KAN-158-python-xml-contract.md](KAN-158-python-xml-contract.md) · [docs/KAN-159-booking-state-workflow.md](KAN-159-booking-state-workflow.md)
 * **Nghiệp vụ & Đối chứng Edu/Community:** [functional/purchase_inventory/](../functional/purchase_inventory/purchase_process_as_is_to_be.md) · [functional/pos_reporting/kan155-so-sanh-community-vs-enterprise-education.md](../functional/pos_reporting/kan155-so-sanh-community-vs-enterprise-education.md) · [functional/pos_reporting/kan153-bao-cao-doanh-thu-pos-vnd.md](../functional/pos_reporting/kan153-bao-cao-doanh-thu-pos-vnd.md)
 * **Kiểm thử & Bàn giao:** [docs/integration-test-report.md](integration-test-report.md) · [docs/qa/erp-49-test-cases.md](qa/erp-49-test-cases.md) · [docs/security/erp-48-permission-matrix.md](security/erp-48-permission-matrix.md) · [docs/handover-checklist.md](handover-checklist.md) · [docs/presentation-slide-deck.md](presentation-slide-deck.md)
+
+### Cập nhật nghiệm thu kỹ thuật TV5 · 06/12/2026 ICT
+
+Video QA ghi thao tác Odoo 20 thực tế ở PR #68 `dce96cf0288e27cd30837ec4cf4832a3d40ed7eb`, database `uth_kan180_pr68_2e0b82ae`. Đăng nhập Manager với ô nhập được che, Purchase, Receipt/Inventory, POS VND, tiền mặt và chuyển khoản mô phỏng, Meal Slots, Booking Confirm/Serve/Cancel, QR, bốn trạng thái KDS, báo hết món, Internal bị từ chối, đóng phiên/đối soát và Reporting. Hai khoản thu 40.000 và 36.000 VND thuộc phiên POS `00005`, Pivot 76.000 VND, két chênh lệch 0. Đơn QR dùng một quầy riêng trong cùng DB QA. Video có thuyết minh tiếng Việt offline, FFmpeg giải mã đến hết, Edge phát đến hết và file tải từ GitHub khớp SHA-256 `f725b27d94adf5e3c07bd46d5079d03fa2089aa1a63e8a68ccbaadbf39ef2d5a`. [GitHub QA prerelease](https://github.com/ThinhNguyen2005/uth-canteen-erp/releases/tag/tv5-kan122-qa-20261206) · [Tải MP4](https://github.com/ThinhNguyen2005/uth-canteen-erp/releases/download/tv5-kan122-qa-20261206/KAN-180-UTH-CANTEEN-QA-FULL.mp4).
+
+Bốn ca protected fields chạy trên Odoo 20 bằng Cashier thường, 4/4, exit 0. [Commit test](https://github.com/ThinhNguyen2005/uth-canteen-erp/commit/dc29daaa6322e0c76a6a52f426b44279c7ebcee6) · [Yêu cầu TV4 tích hợp](https://github.com/ThinhNguyen2005/uth-canteen-erp/pull/68#issuecomment-7458366653).
+
+KAN-179 PENDING HUMAN ACTION. Bảy ca Edge đã xác minh cho mục đích kỹ thuật. Actual nghiệp vụ, tester và chữ ký chỉ ghi khi người kiểm thử thực hiện và xác nhận. KAN-180 chờ feedback và xác nhận của nhóm. TV5-POS-01 chờ review PR #68 và hậu kiểm trên develop sau merge.
+
+KAN-169 đến KAN-178 giữ Done theo checkpoint của nhóm. KAN-179 và KAN-180 còn chờ các xác nhận nêu trên. KAN-122 giữ In Progress. Hồ sơ local đã ghi nhận bằng chứng kỹ thuật và link video. Jira còn chờ phiên có quyền cập nhật.
