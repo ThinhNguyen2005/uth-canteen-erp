@@ -1,5 +1,11 @@
 # ERP-55 — Kiểm thử UI và quyền
 
+## Kết quả tích hợp cập nhật
+
+Các trạng thái BLOCKED trong phần lịch sử áp dụng cho fixture ERP-53 ngày 26/11. Checkpoint trước rebase đã xác minh trình duyệt Manager 4/4, Cashier 2/2, Booking Confirm/Serve/Cancel 3/3, cùng phạm vi đọc Booking User A/B và Internal. Bằng chứng tại hồ sơ QA TV5 ngày 06/12. Cần chạy lại kiểm tra bị ảnh hưởng trên revision tích hợp và ghi SHA từng lần. Các ca UX chưa quan sát, Direct URL theo role và đầy đủ biến thể CRUD cần log riêng.
+
+## Lịch sử khảo sát
+
 BLOCKED cho nghiệm thu tích hợp. Các kết quả dưới đây dựa trên probe PR #25 ngày 26/11, Odoo 20.0-20261123, DB uth_erp53_fix_20261125. Fixture dùng model 09957db và XML nhóm ERP-53 local, không có ACL slot đã duyệt.
 
 | ID | Vai trò | Kiểm tra | Expected | Actual | Status | Owner / Evidence |
